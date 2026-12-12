@@ -1,0 +1,2257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Org Chart Builder</title>
+<meta name="theme-color" content="#1e2a3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Org Charts">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAADs0lEQVR42u2WTWhcVRTHz7n33TfvI/PeJLUmzeeoTQmxWK0J2hoo6FqUCnYhfixEFNy5LYgg4lJQ3Ii4qK6KUC31CzeKSK1NjDYVbZPUtpNxmqaZl2S+3sc9x8XYMJk2I2PpLgfe6t73fpz7///PfTg4uh9uZwm4zbUF+M8yWi9jw3PTYuZbAmhGnWhgvRlDKeN/AqTg5bJ6YSIHhv/lzFDaioiRiDb0h7hcDJgZEdsDIEIlknffGY4NXh3Kem+++5FAU0qZSqUat8VJ8v4HR954+52M72ut2wJwGIvXn5gdHqCVpWmcPRzueq+8tPDtdz+lTMXMQohgZXVi3/h9945oTe25CAHiRPRmwpVI/THpdG179MpykLt4oRYzo9AgCESYcH9fb2fGWyuVhRDtacAAUnAllC8eGT2sLx089BY8/FB9aWe2v2nzzO9/tjZSKw9sd8Jz5ByfOm2VKwySmNJpDxHX1lallHGcIOCnx79SSrVgYIthhwCRkFG1xkmMiGFY3Tk8ogzj7NkZ27LqnzQMaVtWC0CrDhgAw6pjSFAWIkoBrmObhuE6tm1bTAwIREREbdt0ve5/cNw0TSKNgJq052WEQDedllIygEBMkmTmzG9N+WgJQCEFIgAROW6H73lTk6fXTzmOE2CtTAUgEDGKwgf2jvmeFwSBlBIAGLjJtc0AjqvFSqgJmMmtxfm/C/MXLpqmqse1w7VROqXFVdY1RIyiWveO/qvXlovFopQSEZVS6Q6nUZFGABIl6eEDrz057ttSa3Icp6enp1A4WHd6pVL98JPPcfWHZ1553LpjAgCIOZvNBkEQhiEiEtHJU78cPfZFKmWuy94IYEQU/fufff6pLgUAUK5UL+fydw32AnCpVN09Ory0gmdOfPzyoT7Y8XT9nfNzf2UHeoUQtVrY1ek/duCRYye+IWbc7IgwqeYWgkvla57vz8+d//7Hn23bZiJlSMdJaUqiRATFMB+FtdKC56ijn31d95tA2LN7ZNc9Q4jILTQgaW7rynjbLWWa2b59Y3v3CCGIKJN2AADhpGmQ70prIFUtdXd67qsvPQcIWlPGcxEgX1hExMZYbNCAmcXawvzsuW7PIGYEFOLfXnOXY0SYmp4u1zLTs5EbzTHT4hVRlwcBCvmEAU5N/hqGUaMGzUlGIGIgAsAN15VAZGattaEsAGBKroeR12OPiFEcp0yzMXc32BQEIki5SWoMg5kAGOTNJ6hjWbRxbLR36V9vadPBQDcMpa3/oi3Ardc/HXK5eZctWCwAAAAASUVORK5CYII=">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1d2733; background: #eef1f5; }
+  body { display: flex; flex-direction: column; }
+  header { display: flex; align-items: center; gap: 8px; padding: 8px 12px; padding-top: calc(8px + env(safe-area-inset-top)); background: #1e2a3a; color: #fff; flex-wrap: wrap; }
+  header input#title { font-size: 17px; font-weight: 600; background: transparent; border: 1px solid transparent; color: #fff; padding: 4px 6px; border-radius: 4px; width: 250px; max-width: 22vw; }
+  header input#title:hover, header input#title:focus { border-color: #4a5d75; outline: none; }
+  header .spacer { flex: 1; }
+  header input#search { padding: 6px 8px; border-radius: 4px; border: 1px solid #4a5d75; background: #2a3a4f; color: #fff; width: 170px; }
+  button { font: inherit; font-size: 13px; padding: 6px 10px; border-radius: 4px; border: 1px solid #c4ccd6; background: #fff; color: #1d2733; cursor: pointer; }
+  button:hover { background: #f1f4f8; }
+  header button { background: #2f4158; color: #fff; border-color: #4a5d75; }
+  header button:hover { background: #3b5070; }
+  button.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+  button.primary:hover { background: #1d4fd0; }
+  button.danger { color: #b42318; border-color: #e5b4ae; }
+  button.danger:hover { background: #fdf0ee; }
+  main { flex: 1; display: flex; min-height: 0; }
+  #canvasWrap { flex: 1; position: relative; overflow: hidden; }
+  svg#chart { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none;
+    background-image: radial-gradient(#d3d9e2 1px, transparent 1px); background-size: 22px 22px; }
+  svg#chart.panning { cursor: grabbing; }
+  .node { cursor: pointer; }
+  #legend { position: absolute; left: 12px; bottom: 12px; background: rgba(255,255,255,.95); border: 1px solid #d5dbe3; border-radius: 6px; padding: 8px 10px; font-size: 12px; max-width: 520px; }
+  #legend .row { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 2px 0; }
+  #legend .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+  #legend .ln { display: inline-block; width: 18px; border-top: 2px dashed; margin-right: 4px; vertical-align: 3px; }
+  #zoomCtl { position: absolute; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 4px; }
+  #zoomCtl button { width: 34px; padding: 6px 0; }
+  aside#sheet { width: 340px; background: #fff; border-left: 1px solid #d5dbe3; overflow-y: auto; padding: 14px; }
+  .sheetBar { display: none; }
+  .mOnly { display: none !important; }
+  aside h2 { font-size: 15px; margin: 0 0 10px; }
+  aside h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: #5b6878; margin: 18px 0 8px; }
+  aside label { display: block; font-size: 12px; color: #5b6878; margin: 8px 0 3px; }
+  aside input, aside select, aside textarea { width: 100%; font: inherit; font-size: 13px; padding: 6px 7px; border: 1px solid #c4ccd6; border-radius: 4px; background: #fff; }
+  aside textarea { min-height: 90px; resize: vertical; }
+  aside .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
+  aside .btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  aside .muted { color: #6b7786; font-size: 13px; line-height: 1.5; }
+  .linkItem { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border: 1px solid #e3e8ee; border-radius: 4px; margin-bottom: 5px; font-size: 13px; }
+  .linkItem .t { flex: 1; }
+  .linkItem a { color: #2563eb; cursor: pointer; text-decoration: none; }
+  .linkItem button { padding: 2px 7px; }
+  .photoRow { display: flex; align-items: center; gap: 10px; }
+  .photoRow img, .photoRow .ph { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; background: #dfe4ea; display: flex; align-items: center; justify-content: center; font-weight: 600; color: #5b6878; }
+  .stat { display: flex; justify-content: space-between; font-size: 13px; padding: 3px 0; border-bottom: 1px solid #f0f2f5; }
+  aside .photoRow img, aside .photoRow .ph { cursor: pointer; }
+  .recSummary { font-size: 12px; color: #5b6878; margin-top: 6px; line-height: 1.5; }
+  /* profile modal */
+  #modal { position: fixed; inset: 0; background: rgba(15, 23, 42, .55); display: none; justify-content: center; align-items: flex-start; padding: 28px 16px; z-index: 20; overflow-y: auto; }
+  #modal.open { display: flex; }
+  #mbox { background: #fff; border-radius: 10px; width: min(1000px, 100%); box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+  .mhead { position: sticky; top: -28px; background: #fff; z-index: 2; border-bottom: 1px solid #e3e8ee; border-radius: 10px 10px 0 0; }
+  .mtop { display: flex; gap: 18px; padding: 18px 20px 12px; align-items: center; }
+  .mphoto { width: 92px; height: 92px; border-radius: 50%; overflow: hidden; background: #e3e8ee; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 700; color: #5b6878; cursor: pointer; flex: none; border: 3px solid #e3e8ee; }
+  .mphoto img { width: 100%; height: 100%; object-fit: cover; }
+  .minfo { flex: 1; min-width: 0; font-size: 14px; line-height: 1.55; }
+  .mname { font-size: 22px; font-weight: 700; }
+  .badge { display: inline-block; padding: 1px 8px; border-radius: 10px; color: #fff; font-size: 12px; font-weight: 700; }
+  .mact { display: flex; gap: 6px; align-self: flex-start; }
+  .mnav { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 20px 12px; }
+  .mnav button { padding: 4px 10px; border-radius: 14px; font-size: 12px; background: #f1f4f8; border-color: #e3e8ee; }
+  .msec { padding: 8px 20px 14px; scroll-margin-top: 170px; }
+  .msh { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #1e2a3a; padding-bottom: 4px; margin: 10px 0 10px; }
+  .msh h3 { margin: 0; font-size: 15px; }
+  .msh .cnt { display: inline-block; background: #1e2a3a; color: #fff; font-size: 11px; border-radius: 9px; padding: 0 7px; margin-left: 6px; vertical-align: 2px; }
+  .entry { position: relative; border: 1px solid #e3e8ee; border-radius: 6px; padding: 8px 40px 10px 10px; margin-bottom: 8px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px 10px; background: #fbfcfd; }
+  .entry .full { grid-column: 1 / -1; }
+  .entry .half { grid-column: span 2; }
+  .entry label { display: block; font-size: 11px; color: #5b6878; margin: 4px 0 2px; }
+  .entry input, .entry select, .entry textarea { width: 100%; font: inherit; font-size: 13px; padding: 5px 7px; border: 1px solid #c4ccd6; border-radius: 4px; background: #fff; }
+  .entry textarea { min-height: 38px; resize: vertical; }
+  .entry .rm { position: absolute; top: 8px; right: 8px; padding: 2px 7px; }
+  .also:empty { display: none; }
+  .also { font-size: 12px; margin-top: 6px; }
+  .chip { display: inline-block; background: #fff3d6; border: 1px solid #f1d27a; color: #6b5310; border-radius: 12px; padding: 1px 9px; margin: 2px 4px 0 0; cursor: pointer; font-weight: 600; }
+  .chip:hover { background: #ffe9b0; }
+  .shared { margin: 12px 20px 0; padding: 10px 12px; background: #fff8e6; border: 1px solid #f1dca0; border-radius: 6px; font-size: 13px; line-height: 1.6; }
+  .files { margin-top: 4px; }
+  .flist { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .file { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #c9d1db; background: #fff; border-radius: 6px; padding: 3px 4px 3px 3px; cursor: pointer; max-width: 260px; font-size: 12px; }
+  .file:hover { border-color: #2563eb; background: #f5f8ff; }
+  .fthumb { width: 34px; height: 34px; border-radius: 4px; background: #e3e8ee center / cover no-repeat; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; color: #5b6878; flex: none; }
+  .fthumb.pdf { background-color: #fde2e1; color: #b42318; }
+  .fname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  .fsize { color: #6b7786; white-space: nowrap; }
+  .file .frm { padding: 0 5px; font-size: 11px; border: none; background: transparent; color: #8a949f; }
+  .file .frm:hover { color: #b42318; }
+  .entry.dragover { outline: 2px dashed #2563eb; background: #eef4ff; }
+  .dropHint { font-size: 11px; color: #8a949f; }
+  #viewer { position: fixed; inset: 0; z-index: 40; background: rgba(10, 15, 25, .88); display: none; flex-direction: column; }
+  #viewer.open { display: flex; }
+  #viewer .vbar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; color: #fff; }
+  #viewer .vbar .vname { flex: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #viewer .vbody { flex: 1; display: flex; align-items: center; justify-content: center; padding: 0 14px 14px; min-height: 0; }
+  #viewer img { max-width: 100%; max-height: 100%; object-fit: contain; background: #fff; }
+  #viewer iframe { width: 100%; height: 100%; border: 0; background: #fff; border-radius: 4px; }
+  .lk { padding: 1px 8px; font-size: 11px; margin-left: 2px; border-color: #93b4f5; color: #1d4fd0; background: #f5f8ff; border-radius: 12px; }
+  .lk:hover { background: #e4edff; }
+  .linked { font-size: 11px; color: #0e7a4f; font-weight: 600; margin-left: 2px; }
+  .srow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 4px 0; border-top: 1px solid #f1dca0; }
+  .srow:first-of-type { border-top: none; }
+  .srow .sw2 { flex: 1; min-width: 160px; color: #5b4a12; }
+  .cbanner { margin: 0 20px 12px; padding: 8px 12px; background: #f5b301; color: #1d2733; border-left: 8px solid #1d2733; border-radius: 4px; font-weight: 700; font-size: 14px; }
+  .cbanner .cn { font-weight: 500; display: block; font-size: 13px; }
+  .cgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; }
+  .msec .cgrid { grid-template-columns: repeat(4, 1fr); }
+  label.cb { display: flex !important; align-items: center; gap: 6px; margin: 3px 0 !important; color: #1d2733 !important; font-size: 13px !important; cursor: pointer; }
+  label.cb input { width: auto !important; margin: 0; }
+  .safetyBox { border: 1px solid #e8d48a; background: #fffbea; border-radius: 6px; padding: 8px 10px; }
+  .safetyBox input[data-cnote] { width: 100%; font: inherit; font-size: 13px; padding: 5px 7px; border: 1px solid #c4ccd6; border-radius: 4px; }
+  .safetyBox .lbl { font-size: 11px; color: #5b6878; margin: 6px 0 2px; }
+  svg#chart.dragging, svg#chart.dragging .node { cursor: grabbing; }
+  /* filter */
+  #filterPanel { position: absolute; top: 10px; left: 10px; width: 290px; max-height: calc(100% - 20px); overflow-y: auto; background: #fff; border: 1px solid #d5dbe3; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.15); padding: 10px 12px; display: none; z-index: 5; font-size: 13px; }
+  #filterPanel.open { display: block; }
+  #filterPanel .fhead { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+  #filterPanel .fhead b { flex: 1; font-size: 14px; }
+  #filterPanel .fsec { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #5b6878; margin: 10px 0 3px; font-weight: 700; }
+  #filterPanel label { display: flex; align-items: center; gap: 6px; padding: 2px 0; cursor: pointer; }
+  #filterBar { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); background: #1e2a3a; color: #fff; border-radius: 18px; padding: 5px 6px 5px 14px; font-size: 13px; display: none; align-items: center; gap: 10px; z-index: 4; box-shadow: 0 4px 12px rgba(0,0,0,.2); }
+  #filterBar.show { display: flex; }
+  #filterBar button { padding: 3px 10px; border-radius: 14px; font-size: 12px; }
+  header button.on { background: #2563eb; border-color: #2563eb; }
+  /* toast */
+  #toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: #1e2a3a; color: #fff; padding: 8px 8px 8px 16px; border-radius: 8px; display: none; align-items: center; gap: 12px; z-index: 60; font-size: 14px; box-shadow: 0 6px 20px rgba(0,0,0,.3); }
+  #toast.show { display: flex; }
+  #toast button { background: #2f4158; color: #fff; border-color: #4a5d75; }
+  /* password dialog */
+  #dlg { position: fixed; inset: 0; background: rgba(15,23,42,.6); z-index: 50; display: none; align-items: center; justify-content: center; padding: 16px; }
+  #dlg.open { display: flex; }
+  .dbox { background: #fff; border-radius: 10px; width: min(430px, 100%); padding: 18px 20px; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+  .dbox h2 { margin: 0 0 6px; font-size: 18px; }
+  .dbox p { font-size: 13px; line-height: 1.5; color: #4b5563; margin: 0 0 8px; }
+  .dbox > label { display: block; font-size: 12px; color: #5b6878; margin: 10px 0 3px; }
+  .dbox input[type=password], .dbox input[type=text] { width: 100%; font: inherit; padding: 8px; border: 1px solid #c4ccd6; border-radius: 4px; }
+  .dbox .btns { display: flex; gap: 6px; margin-top: 16px; align-items: center; }
+  .derr { color: #b42318; font-size: 13px; min-height: 18px; margin-top: 6px; }
+  /* timeline */
+  #tlOverlay { position: fixed; inset: 0; background: rgba(15,23,42,.55); z-index: 25; display: none; justify-content: center; align-items: flex-start; padding: 28px 16px; overflow-y: auto; }
+  #tlOverlay.open { display: flex; }
+  #tlBox { background: #fff; border-radius: 10px; width: min(900px, 100%); box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+  .tlhead { position: sticky; top: -28px; background: #fff; border-bottom: 1px solid #e3e8ee; padding: 14px 20px 10px; border-radius: 10px 10px 0 0; z-index: 2; }
+  .tlrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .tlrow h2 { margin: 0; font-size: 20px; flex: 1; }
+  .tlrow select, .tlrow input[type=search] { font: inherit; font-size: 13px; padding: 5px 7px; border: 1px solid #c4ccd6; border-radius: 4px; }
+  .tlrow label { display: flex; align-items: center; gap: 5px; font-size: 13px; cursor: pointer; }
+  #tlBody { padding: 6px 20px 20px; }
+  .tlyear { font-size: 18px; font-weight: 800; color: #1e2a3a; margin: 18px 0 6px; padding-left: 128px; }
+  .ev { display: flex; gap: 12px; align-items: stretch; }
+  .evdate { width: 104px; flex: none; text-align: right; font-size: 13px; font-weight: 600; color: #374151; padding-top: 10px; }
+  .evline { width: 14px; flex: none; position: relative; }
+  .evline::before { content: ''; position: absolute; left: 6px; top: 0; bottom: 0; width: 2px; background: #d5dbe3; }
+  .evline span { position: absolute; left: 1px; top: 12px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #c4ccd6; }
+  .evmain { flex: 1; border: 1px solid #e3e8ee; border-radius: 6px; padding: 7px 10px; margin: 4px 0; font-size: 13px; line-height: 1.5; }
+  .evtype { display: inline-block; color: #fff; font-size: 10px; font-weight: 800; letter-spacing: .04em; padding: 1px 7px; border-radius: 9px; margin-right: 6px; vertical-align: 1px; }
+  .evsub { color: #6b7786; font-size: 12px; }
+  header select#orgSel { font: inherit; font-size: 13px; padding: 5px 6px; border-radius: 4px; border: 1px solid #4a5d75; background: #2a3a4f; color: #fff; max-width: 160px; }
+  #backupBar { display: none; align-items: center; gap: 10px; flex-wrap: wrap; padding: 7px 14px; background: #fff4cc; border-bottom: 1px solid #ecd27a; color: #5b4a12; font-size: 13px; }
+  #backupBar.show { display: flex; }
+  #backupBar .msg { flex: 1; min-width: 240px; }
+  #btnExport.unsaved::after { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; margin-left: 6px; vertical-align: 1px; }
+  .orgItem { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border: 1px solid #e3e8ee; border-radius: 4px; margin-bottom: 5px; font-size: 13px; }
+  .orgItem.cur { border-color: #7c3aed; background: #f7f3ff; }
+  .orgItem input { width: auto !important; margin: 0; }
+  .orgItem .t { flex: 1; }
+  .orgchip { display: inline-block; background: #f1ebff; border: 1px solid #d4c4fb; color: #5b21b6; border-radius: 12px; padding: 0 9px; margin: 2px 4px 0 0; cursor: pointer; font-weight: 600; font-size: 12px; }
+  .orgchip:hover { background: #e6dbff; }
+  #lockScreen { position: fixed; inset: 0; z-index: 100; background: #1e2a3a; display: none; align-items: center; justify-content: center; padding: 16px; }
+  #lockScreen.show { display: flex; }
+  .lbox { background: #fff; border-radius: 12px; width: min(400px, 100%); padding: 26px 26px 20px; box-shadow: 0 20px 60px rgba(0,0,0,.4); text-align: center; }
+  .lbox .icon { font-size: 40px; }
+  .lbox h2 { margin: 6px 0 4px; font-size: 20px; }
+  .lbox p { color: #5b6878; font-size: 13px; line-height: 1.5; margin: 0 0 14px; }
+  .lbox input { width: 100%; font: inherit; font-size: 15px; padding: 10px; border: 1px solid #c4ccd6; border-radius: 6px; text-align: center; }
+  .lbox .primary { width: 100%; margin-top: 10px; padding: 10px; font-size: 15px; }
+  .lbox .link { background: none; border: none; color: #2563eb; font-size: 12px; margin-top: 14px; cursor: pointer; }
+  .lbox .forgot { display: none; text-align: left; font-size: 12px; color: #4b5563; line-height: 1.5; border-top: 1px solid #e3e8ee; margin-top: 12px; padding-top: 12px; }
+  .lbox .forgot.show { display: block; }
+  #impOverlay { position: fixed; inset: 0; background: rgba(15,23,42,.55); z-index: 26; display: none; justify-content: center; align-items: flex-start; padding: 24px 16px; overflow-y: auto; }
+  #impOverlay.open { display: flex; }
+  #impBox { background: #fff; border-radius: 10px; width: min(1100px, 100%); box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+  .imphead { position: sticky; top: -24px; background: #fff; border-bottom: 1px solid #e3e8ee; padding: 14px 20px 12px; border-radius: 10px 10px 0 0; z-index: 2; }
+  .imphead .tlrow h2 { font-size: 19px; }
+  .impsec { padding: 6px 20px 14px; }
+  .impsec h3 { font-size: 14px; margin: 12px 0 6px; }
+  .imp table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .imp th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .03em; color: #5b6878; padding: 6px 8px; border-bottom: 2px solid #1e2a3a; background: #fff; }
+  .imp td { padding: 5px 8px; border-bottom: 1px solid #eef1f5; vertical-align: top; }
+  .imp td select { font: inherit; font-size: 13px; padding: 4px 6px; border: 1px solid #c4ccd6; border-radius: 4px; max-width: 100%; }
+  .imp .ex { color: #6b7786; font-size: 12px; max-width: 380px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .imp tr.mapped td:first-child { border-left: 3px solid #2563eb; }
+  .imp tr.skip td { color: #9aa4b1; }
+  .imp .tag { display: inline-block; font-size: 11px; font-weight: 700; border-radius: 9px; padding: 0 7px; }
+  .imp .tag.new { background: #dcfce7; color: #166534; }
+  .imp .tag.match { background: #fff3d6; color: #8a6100; }
+  .imp .tag.bad { background: #fde2e1; color: #b42318; }
+  .impfoot { position: sticky; bottom: -24px; background: #fff; border-top: 1px solid #e3e8ee; padding: 12px 20px; display: flex; gap: 10px; align-items: center; border-radius: 0 0 10px 10px; }
+  .impfoot .sum { flex: 1; font-size: 13px; }
+  .dropzone { border: 2px dashed #c4ccd6; border-radius: 10px; padding: 34px 20px; text-align: center; color: #5b6878; margin: 16px 20px 20px; }
+  .dropzone.over { border-color: #2563eb; background: #f5f8ff; }
+  #printView { display: none; }
+
+  /* ===== phone layout ===== */
+  @media (max-width: 760px) {
+    html, body { height: 100dvh; }
+    .mOnly { display: inline-block !important; }
+    header { padding: 6px 8px; padding-top: calc(6px + env(safe-area-inset-top)); gap: 6px; }
+    header .spacer { display: none; }
+    header select#orgSel { flex: 0 1 36%; max-width: none; min-width: 0; }
+    header input#search { flex: 1; width: auto; min-width: 0; }
+    header:not(.open) .hm { display: none !important; }
+    header.open .hm { flex: 1 1 30%; order: 6; }
+    header.open input#title { flex-basis: 100%; order: 5; width: 100%; max-width: none; border-color: #4a5d75; }
+    header button { padding: 9px 8px; }
+    input, select, textarea { font-size: 16px !important; }       /* stops iPhone zooming in on every tap */
+    aside#sheet { position: fixed; left: 0; right: 0; bottom: 0; width: auto; height: 64dvh; z-index: 15; border-left: none; border-radius: 14px 14px 0 0;
+      box-shadow: 0 -8px 30px rgba(0,0,0,.25); transform: translateY(105%); transition: transform .22s ease; padding: 0 14px calc(20px + env(safe-area-inset-bottom)); }
+    body.sheet-open aside#sheet { transform: none; }
+    .sheetBar { display: flex; position: sticky; top: 0; background: #fff; justify-content: center; align-items: center; padding: 10px 0 6px; z-index: 2; margin: 0 -14px; }
+    .sheetBar .grab { width: 42px; height: 5px; border-radius: 3px; background: #c4ccd6; }
+    .sheetBar #sheetClose { position: absolute; right: 10px; top: 4px; padding: 6px 11px; }
+    #legend { display: none; }
+    body.legend-open #legend { display: block; max-width: calc(100% - 74px); font-size: 11px; }
+    #zoomCtl { bottom: calc(12px + env(safe-area-inset-bottom)); }
+    #zoomCtl button { width: 46px; padding: 11px 0; font-size: 18px; }
+    #filterPanel { left: 8px; right: 8px; width: auto; }
+    #filterBar { top: auto; bottom: calc(14px + env(safe-area-inset-bottom)); max-width: calc(100% - 80px); }
+    #modal, #tlOverlay, #impOverlay { padding: 0; padding-top: env(safe-area-inset-top); }
+    #mbox, #tlBox, #impBox { border-radius: 0; min-height: 100%; }
+    .mhead, .tlhead, .imphead { top: 0; border-radius: 0; }
+    .mtop { flex-wrap: wrap; padding: 12px; gap: 10px; }
+    .mphoto { width: 64px; height: 64px; font-size: 20px; }
+    .mact { width: 100%; order: 3; }
+    .mact button { flex: 1; padding: 9px 6px; }
+    .mnav { padding: 0 12px 10px; overflow-x: auto; flex-wrap: nowrap; }
+    .mnav button { white-space: nowrap; }
+    .msec, .impsec { padding-left: 12px; padding-right: 12px; scroll-margin-top: 200px; }
+    .entry { grid-template-columns: 1fr 1fr; padding-right: 38px; }
+    .entry .half { grid-column: 1 / -1; }
+    .msec .cgrid, .cgrid { grid-template-columns: 1fr 1fr; }
+    .shared, .cbanner { margin-left: 12px; margin-right: 12px; }
+    .tlhead, .imphead { padding: 10px 12px; }
+    #tlBody { padding: 6px 12px 20px; }
+    .tlyear { padding-left: 0; }
+    .evdate { width: 66px; font-size: 11px; }
+    .imp table { display: block; overflow-x: auto; }
+    .impfoot { bottom: 0; flex-wrap: wrap; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+    .dropzone { margin: 12px; }
+    #toast { left: 8px; right: 8px; transform: none; bottom: calc(12px + env(safe-area-inset-bottom)); }
+    #backupBar .msg { min-width: 0; }
+    #viewer .vbar { flex-wrap: wrap; padding-top: calc(10px + env(safe-area-inset-top)); }
+    .dbox { padding: 16px; }
+  }
+  @media print {
+    body > *:not(#printView) { display: none !important; }
+    #printView { display: block; font-size: 12px; color: #000; }
+    #printView h1 { font-size: 20px; margin: 0 0 4px; }
+    #printView h2 { font-size: 14px; border-bottom: 1.5px solid #000; margin: 16px 0 6px; }
+    #printView table { width: 100%; border-collapse: collapse; }
+    #printView th, #printView td { border: 1px solid #999; padding: 3px 5px; text-align: left; vertical-align: top; }
+    #printView th { background: #eee; }
+    #printView .pimg { width: 100px; height: 100px; object-fit: cover; float: right; border: 1px solid #999; }
+  }
+  .notice { font-size: 12px; background: #fff8e6; border: 1px solid #f1dca0; color: #6b5310; padding: 8px; border-radius: 4px; margin-top: 14px; line-height: 1.45; }
+</style>
+</head>
+<body>
+<header>
+  <select id="orgSel" title="Switch organization"></select>
+  <input id="title" class="hm" aria-label="Organization name" title="Rename this organization">
+  <button id="btnAddRoot" class="hm" title="Add a person with no supervisor">+ Person</button>
+  <button id="btnFit" class="hm">Fit</button>
+  <button id="btnFilter" class="hm">Filter</button>
+  <button id="btnTimeline" class="hm">Timeline</button>
+  <button id="btnImportSheet" class="hm" title="Add people from a CSV or Excel spreadsheet">Import</button>
+  <button id="btnOverview" class="hm mOnly">Overview</button>
+  <button id="btnLegend" class="hm mOnly">Legend</button>
+  <span class="spacer"></span>
+  <input id="search" type="search" placeholder="Search name, alias, crew…">
+  <button id="btnMenu" class="mOnly" aria-label="Menu">☰</button>
+  <button id="btnInstall" class="hm" style="display:none" title="Install as an app on this computer">⬇ Install app</button>
+  <button id="btnPng" class="hm">Export image</button>
+  <button id="btnExport" class="hm">Save file</button>
+  <button id="btnImport" class="hm">Open file</button>
+  <button id="btnLock" class="hm" style="display:none" title="Lock the app now. Your password is needed to open it again.">🔒 Lock</button>
+  <button id="btnNew" class="hm" title="Erase everything in this browser and start fresh">Start over</button>
+</header>
+<div id="backupBar"><span class="msg" id="backupMsg"></span><button class="primary" id="backupNow">Save backup now</button><button id="backupLater">Remind me tomorrow</button></div>
+<main>
+  <div id="canvasWrap">
+    <svg id="chart" xmlns="http://www.w3.org/2000/svg"><g id="viewport"></g></svg>
+    <div id="legend"></div>
+    <div id="filterPanel"></div>
+    <div id="filterBar"><span id="filterMsg"></span><button id="filterClear">Clear filters</button></div>
+    <div id="zoomCtl"><button id="zIn">+</button><button id="zOut">−</button></div>
+  </div>
+  <aside id="sheet"><div class="sheetBar"><span class="grab"></span><button id="sheetClose" aria-label="Close">✕</button></div><div id="panel"></div></aside>
+</main>
+<div id="modal"><div id="mbox"></div></div>
+<div id="printView"></div>
+<div id="tlOverlay"><div id="tlBox"></div></div>
+<div id="impOverlay"><div id="impBox" class="imp"></div></div>
+<input type="file" id="sheetFile" accept=".csv,.tsv,.txt,.xlsx,text/csv" hidden>
+<div id="dlg"></div>
+<div id="lockScreen"><div class="lbox">
+  <div class="icon">🔒</div><h2>Org Chart Builder is locked</h2>
+  <p>Enter your app password to open your charts.</p>
+  <input type="password" id="lockPw" autocomplete="current-password" aria-label="App password">
+  <div class="derr" id="lockErr"></div>
+  <button class="primary" id="lockGo">Unlock</button>
+  <button class="link" id="lockForgot">Forgot your password?</button>
+  <div class="forgot" id="lockForgotBox">
+    <p style="text-align:left;margin:0 0 8px">Without the password, the data in this browser <b>cannot be recovered</b>. That is what keeps it safe if someone else uses this computer.</p>
+    <p style="text-align:left;margin:0 0 10px">If you have a backup file, you can erase this browser's copy, then use <b>Open file</b> to load the backup (you will need the backup file's own password).</p>
+    <button class="danger" id="lockErase" style="width:100%">Erase this browser's data…</button>
+  </div>
+</div></div>
+<div id="toast"><span id="toastMsg"></span><button id="toastUndo">Undo</button></div>
+<div id="viewer"><div class="vbar"><span class="vname" id="vName"></span><button id="vDownload">Download</button><button class="primary" id="vClose">Close</button></div><div class="vbody" id="vBody"></div></div>
+<input type="file" id="attachFile" multiple hidden>
+<input type="file" id="importFile" accept=".json,.orgchart,application/json" hidden>
+<input type="file" id="photoFile" accept="image/*" hidden>
+
+<script>
+(() => {
+'use strict';
+const STORE = 'orgchart.v1';
+const W = 220, H = 84, HGAP = 28, VGAP = 130;
+const STATUSES = { Unknown: '#8a949f', Active: '#c0392b', Wanted: '#e67e22', Arrested: '#c99a06', Incarcerated: '#2c6fbb', Deceased: '#3d4248' };
+const LINK_TYPES = { Associate: '#7b8794', Family: '#8e44ad', Supplier: '#0e9f6e', Customer: '#00a3a3', 'Money flow': '#d97706', Communication: '#2563eb', Rival: '#dc2626' };
+const CREW_COLORS = ['#2e86de', '#10ac84', '#8e44ad', '#e17055', '#00a8a8', '#b33771', '#6ab04c', '#f0932b'];
+const SVGNS = 'http://www.w3.org/2000/svg';
+
+// Profile record sections. fields: [key, label, options-array | 'date' | undefined, layout]
+// match: fields compared across people to find shared records; norm: how values are normalized for comparison.
+const SECTIONS = [
+  { key: 'warrants', title: 'Warrants', one: 'warrant', attach: true, defaults: { status: 'Active' },
+    fields: [['number', 'Warrant #'], ['kind', 'Type', ['Arrest', 'Bench', 'Search', 'Federal', 'Probation / parole', 'Other']], ['status', 'Status', ['Active', 'Served', 'Recalled', 'Expired']], ['issued', 'Date issued', 'date'], ['charge', 'Charge', null, 'half'], ['court', 'Issuing court / agency', null, 'half'], ['notes', 'Notes', null, 'full']],
+    match: ['number'], norm: v => v.toUpperCase().replace(/[^A-Z0-9]/g, ''), min: 3 },
+  { key: 'phones', title: 'Phone numbers', one: 'phone', fields: [['number', 'Number'], ['type', 'Type', ['Mobile', 'Home', 'Work', 'Burner / prepaid', 'Other']], ['carrier', 'Carrier'], ['lastSeen', 'Last used', 'date'], ['notes', 'Notes', null, 'full']],
+    match: ['number'], norm: v => v.replace(/\D/g, '').slice(-10), min: 7 },
+  { key: 'vehicles', title: 'Vehicles', one: 'vehicle', fields: [['plate', 'Plate'], ['state', 'State'], ['year', 'Year'], ['color', 'Color'], ['make', 'Make'], ['model', 'Model'], ['vin', 'VIN', null, 'half'], ['notes', 'Notes', null, 'full']],
+    match: ['plate', 'vin'], norm: v => v.toUpperCase().replace(/[^A-Z0-9]/g, ''), min: 4 },
+  { key: 'addresses', title: 'Addresses', one: 'address', fields: [['address', 'Address', null, 'half'], ['type', 'Type', ['Residence', 'Stash house', 'Business', 'Hangout', 'Family member', 'Other']], ['dates', 'Dates known'], ['notes', 'Notes', null, 'full']],
+    match: ['address'], norm: v => v.toLowerCase().replace(/[^a-z0-9]/g, ''), min: 6 },
+  { key: 'cases', title: 'Case reports & related cases', one: 'case', attach: true, defaults: { status: 'Open' }, fields: [['caseNo', 'Case / report #'], ['agency', 'Agency'], ['date', 'Date', 'date'], ['status', 'Status', ['Open', 'Pending', 'Closed', 'Adjudicated']], ['type', 'Offense / type', null, 'half'], ['role', 'Role in case', ['Suspect', 'Defendant', 'Associate', 'Witness', 'Victim', 'Other']], ['officer', 'Case agent'], ['notes', 'Summary / notes', null, 'full']],
+    match: ['caseNo'], norm: v => v.toUpperCase().replace(/[^A-Z0-9]/g, ''), min: 3 },
+  { key: 'history', title: 'Criminal history', one: 'history entry', attach: true, fields: [['date', 'Date', 'date'], ['charge', 'Charge / offense', null, 'half'], ['agency', 'Arresting agency'], ['disposition', 'Disposition', ['Pending', 'Convicted', 'Plea', 'Dismissed', 'Acquitted', 'Other']], ['sentence', 'Sentence', null, 'half'], ['docket', 'Court docket #'], ['notes', 'Notes', null, 'full']] },
+];
+const CAUTION_FLAGS = ['Armed', 'Violent history', 'Assaults officers', 'Resists arrest', 'Flight risk', 'Weapons at residence', 'Dogs at residence', 'Mental health concern'];
+const hasCaution = p => p.caution.length > 0 || !!p.cautionNote.trim();
+const cautionText = p => [...p.caution, p.cautionNote.trim()].filter(Boolean).join(' · ');
+const linkedTo = (a, b) => state.links.some(l => (l.a === a && l.b === b) || (l.a === b && l.b === a));
+const linkTypeFor = secKeys => secKeys.includes('phones') ? 'Communication' : 'Associate';
+const blankRecords = () => Object.fromEntries(SECTIONS.map(s => [s.key, []]));
+const blankEntry = sec => Object.assign(Object.fromEntries(sec.fields.map(([k]) => [k, ''])), sec.defaults || {}, sec.attach ? { files: [] } : {});
+const activeWarrants = p => p.warrants.filter(w => w.status === 'Active').length;
+const openCases = p => p.cases.filter(c => c.status === 'Open' || c.status === 'Pending').length;
+
+// ---------- attachment storage (IndexedDB: holds large files that localStorage cannot) ----------
+const fileDB = (() => {
+  let dbp;
+  const open = () => dbp || (dbp = new Promise((res, rej) => {
+    const r = indexedDB.open('orgchart-files', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('files', { keyPath: 'id' });
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  }));
+  const tx = (mode, fn) => open().then(db => new Promise((res, rej) => {
+    const t = db.transaction('files', mode); let out;
+    const r = fn(t.objectStore('files')); if (r) r.onsuccess = () => { out = r.result; };
+    t.oncomplete = () => res(out); t.onerror = t.onabort = () => rej(t.error);
+  }));
+  return {
+    put: rec => tx('readwrite', st => st.put(rec)),
+    get: id => tx('readonly', st => st.get(id)),
+    del: id => tx('readwrite', st => st.delete(id)),
+    clear: () => tx('readwrite', st => st.clear()),
+    keys: () => tx('readonly', st => st.getAllKeys()),
+  };
+})();
+// Attachments go through here: encrypted with the app-lock key when the lock is on.
+const fileStore = {
+  async put(rec) {
+    if (!lockKey) return fileDB.put(rec);
+    const a = await encBytes(await rec.blob.arrayBuffer());
+    const m = await encBytes(new TextEncoder().encode(JSON.stringify({ name: rec.name, type: rec.type, size: rec.size, added: rec.added })));
+    return fileDB.put({ id: rec.id, enc: 1, iv: a.iv, data: a.ct, miv: m.iv, meta: m.ct });
+  },
+  async get(id) {
+    const r = await fileDB.get(id);
+    if (!r || !r.enc) return r;
+    if (!lockKey) return null;
+    const info = JSON.parse(new TextDecoder().decode(await decBytes(r.miv, r.meta)));
+    return Object.assign({ id }, info, { blob: new Blob([await decBytes(r.iv, r.data)], { type: info.type || '' }) });
+  },
+};
+const entryFileIds = e => (e.files || []).map(f => f.id);
+const personFileIds = p => SECTIONS.filter(s => s.attach).flatMap(s => p[s.key].flatMap(entryFileIds));
+const allFileIds = () => state.people.flatMap(personFileIds);
+const deleteFiles = ids => Promise.all(ids.map(id => fileDB.del(id).catch(() => {})));
+function fmtSize(n) { return n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(0) + ' KB' : (n / 1048576).toFixed(1) + ' MB'; }
+function blobToDataURL(b) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(b); }); }
+function dataURLToBlob(d) {
+  const m = /^data:([^;,]*)(;base64)?,(.*)$/s.exec(d); if (!m || !m[2]) return null;
+  const bin = atob(m[3]), u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return new Blob([u], { type: m[1] || 'application/octet-stream' });
+}
+
+const $ = s => document.querySelector(s);
+const svg = $('#chart'), vp = $('#viewport'), panel = $('#panel');
+const uid = () => Math.random().toString(36).slice(2, 10);
+
+// App lock: when on, everything stored in this browser is encrypted, and nothing is loaded until the password is entered.
+const LOCK = 'orgchart.lock';
+let lockKey = null;                                   // encryption key for the browser copy (in memory only while unlocked)
+let lockedOut = !!localStorage.getItem(LOCK);         // true while the lock screen is up: nothing may be saved
+let state = lockedOut ? sanitize({ orgs: [{ id: 'locked', name: 'Locked' }], people: [], links: [] }) : (load() || sample());
+let selected = null;
+let collapsed = new Set();
+let view = { x: 40, y: 40, k: 1 };
+let query = '';
+let lastPos = {};
+
+// ---------- persistence ----------
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(STORE)); return s && Array.isArray(s.people) ? sanitize(s) : null; }
+  catch { return null; }
+}
+function saveQuiet() {
+  if (lockedOut) return false;
+  if (lockKey) { queueEncryptedWrite(); return true; }
+  try { localStorage.setItem(STORE, JSON.stringify(state)); return true; }
+  catch (e) { alert('Could not save in the browser (storage full?). Use "Save file" to keep a copy.'); return false; }
+}
+// a real edit: also remembers that there are changes not yet in a backup file
+function save() {
+  if (saveQuiet() && !meta.dirtySince) { meta.dirtySince = Date.now(); saveMeta(); checkBackup(); }
+}
+
+// ---------- backup reminder ----------
+const META = 'orgchart.meta';
+const meta = Object.assign({ lastBackup: 0, dirtySince: 0, snoozeUntil: 0, remindHours: 24 }, (() => { try { return JSON.parse(localStorage.getItem(META)) || {}; } catch { return {}; } })());
+function saveMeta() { try { localStorage.setItem(META, JSON.stringify(meta)); } catch {} }
+function relTime(t) {
+  const m = Math.round((Date.now() - t) / 60000);
+  if (m < 1) return 'just now'; if (m < 60) return m + ' min ago';
+  const h = Math.round(m / 60); if (h < 24) return h + ' hour' + (h > 1 ? 's' : '') + ' ago';
+  const d = Math.round(h / 24); return d + ' day' + (d > 1 ? 's' : '') + ' ago';
+}
+function checkBackup() {
+  const now = Date.now(), btn = document.getElementById('btnExport');
+  if (btn) {
+    btn.classList.toggle('unsaved', !!meta.dirtySince);
+    btn.title = (meta.dirtySince ? 'Changes since ' + relTime(meta.dirtySince) + ' are not in a backup file yet. ' : 'Everything is saved in a backup file. ') +
+      'Last backup: ' + (meta.lastBackup ? relTime(meta.lastBackup) : 'never') + '.';
+  }
+  const bar = document.getElementById('backupBar');
+  if (!bar) return;
+  const due = meta.remindHours > 0 && meta.dirtySince && now - meta.dirtySince >= meta.remindHours * 3600000 && now >= meta.snoozeUntil;
+  if (due) {
+    document.getElementById('backupMsg').innerHTML = `<b>⚠ Time to save a backup.</b> You have changes from ${relTime(meta.dirtySince)} that are not in a backup file. ` +
+      (meta.lastBackup ? `Your last backup was ${relTime(meta.lastBackup)}.` : 'You have never saved a backup file.') +
+      ' If this browser\'s data is cleared, unsaved work is lost.';
+    bar.classList.add('show');
+  } else bar.classList.remove('show');
+}
+// Each person has one set of personal details, plus a membership per organization ({ parentId, role, crew }).
+// p.parentId / p.role / p.crew read and write the membership of the organization currently shown.
+function attachOrgFields(p) {
+  for (const k of ['parentId', 'role', 'crew'])
+    Object.defineProperty(p, k, { enumerable: false, configurable: true,
+      get() { const m = this.mem[state.activeOrg]; return m ? m[k] : ''; },
+      set(v) { (this.mem[state.activeOrg] ||= { parentId: '', role: '', crew: '' })[k] = v; } });
+  return p;
+}
+const inOrg = (p, oid = state.activeOrg) => !!(p && p.mem[oid]);
+const members = () => state.people.filter(p => inOrg(p));
+const orgById = id => state.orgs.find(o => o.id === id);
+const orgName = () => (orgById(state.activeOrg) || {}).name || 'Untitled organization';
+const orgsOf = p => state.orgs.filter(o => inOrg(p, o.id));
+
+function sanitize(s) {
+  let orgs = [];
+  const seenOrg = new Set();
+  for (const o of Array.isArray(s.orgs) ? s.orgs : [])
+    if (o && o.id && !seenOrg.has(String(o.id))) { seenOrg.add(String(o.id)); orgs.push({ id: String(o.id), name: str(o.name) || 'Untitled organization' }); }
+  const legacy = !orgs.length;   // files from before multi-organization support
+  if (legacy) orgs = [{ id: 'o' + uid(), name: String(s.title || 'Untitled organization') }];
+  const orgIds = new Set(orgs.map(o => o.id));
+  const out = { orgs, activeOrg: orgIds.has(s.activeOrg) ? String(s.activeOrg) : orgs[0].id, people: [], links: [] };
+  const ids = new Set();
+  for (const p of (Array.isArray(s.people) ? s.people : [])) {
+    if (!p || !p.id || ids.has(p.id)) continue;
+    ids.add(p.id);
+    const np = { id: String(p.id), name: str(p.name), alias: str(p.alias),
+      status: STATUSES[p.status] ? p.status : 'Unknown', dob: str(p.dob), location: str(p.location), notes: str(p.notes),
+      photo: typeof p.photo === 'string' && p.photo.startsWith('data:image/') ? p.photo : '',
+      caution: Array.isArray(p.caution) ? [...new Set(p.caution.filter(x => typeof x === 'string' && x))] : [], cautionNote: str(p.cautionNote), mem: {} };
+    if (legacy) np.mem[orgs[0].id] = { parentId: str(p.parentId), role: str(p.role), crew: str(p.crew) };
+    else for (const [oid, m] of Object.entries(p.mem && typeof p.mem === 'object' ? p.mem : {}))
+      if (orgIds.has(oid) && m && typeof m === 'object') np.mem[oid] = { parentId: str(m.parentId), role: str(m.role), crew: str(m.crew) };
+    if (!Object.keys(np.mem).length) np.mem[out.activeOrg] = { parentId: '', role: '', crew: '' };
+    out.people.push(np);
+    for (const sec of SECTIONS)
+      np[sec.key] = (Array.isArray(p[sec.key]) ? p[sec.key] : []).filter(e => e && typeof e === 'object')
+        .map(e => {
+          const o = Object.fromEntries(sec.fields.map(([k]) => [k, str(e[k])]));
+          if (sec.attach) o.files = (Array.isArray(e.files) ? e.files : []).filter(f => f && f.id)
+            .map(f => ({ id: String(f.id), name: str(f.name) || 'file', type: str(f.type), size: +f.size || 0, added: +f.added || 0 }));
+          return o;
+        });
+  }
+  // per organization: a boss must be a member of that organization, and there must be no cycles
+  const byId = Object.fromEntries(out.people.map(p => [p.id, p]));
+  for (const oid of orgIds) {
+    for (const p of out.people) { const m = p.mem[oid]; if (m && m.parentId && !(byId[m.parentId] && byId[m.parentId].mem[oid])) m.parentId = ''; }
+    for (const p of out.people) {
+      if (!p.mem[oid]) continue;
+      const seen = new Set([p.id]); let cur = p;
+      while (cur.mem[oid].parentId) {
+        if (seen.has(cur.mem[oid].parentId)) { cur.mem[oid].parentId = ''; break; }
+        seen.add(cur.mem[oid].parentId); cur = byId[cur.mem[oid].parentId];
+      }
+    }
+  }
+  out.people.forEach(attachOrgFields);
+  for (const l of (s.links || [])) {
+    if (l && ids.has(l.a) && ids.has(l.b) && l.a !== l.b)
+      out.links.push({ id: String(l.id || uid()), a: l.a, b: l.b, type: LINK_TYPES[l.type] ? l.type : 'Associate', note: str(l.note) });
+  }
+  return out;
+}
+function str(v) { return v == null ? '' : String(v); }
+
+function sample() {
+  const P = (id, name, alias, role, crew, status, parentId, org = 'org1') => ({ id, name, alias, status, dob: '', location: '', notes: '', photo: '', mem: { [org]: { parentId, role, crew } } });
+  const s = {
+    orgs: [{ id: 'org1', name: 'Example Organization (sample data)' }, { id: 'org2', name: 'Example Supplier Network (sample data)' }],
+    activeOrg: 'org1',
+    people: [
+      P('a', 'John Doe', 'The Boss', 'Leader', 'Command', 'Wanted', ''),
+      P('b', 'Jane Roe', 'J', 'Second in command', 'Command', 'Active', 'a'),
+      P('c', 'Richard Roe', '', 'Finance / money laundering', 'Finance', 'Arrested', 'a'),
+      P('d', 'Mark Moe', 'Flaco', 'Distribution lieutenant', 'North crew', 'Active', 'b'),
+      P('e', 'Sam Poe', '', 'Distribution lieutenant', 'South crew', 'Incarcerated', 'b'),
+      P('f', 'Alex Coe', 'Shorty', 'Street dealer', 'North crew', 'Active', 'd'),
+      P('g', 'Chris Loe', '', 'Street dealer', 'North crew', 'Unknown', 'd'),
+      P('h', 'Pat Zoe', 'Ghost', 'Enforcer', 'South crew', 'Active', 'e'),
+      P('i', 'Lee Foe', '', 'Bookkeeper', 'Finance', 'Active', 'c'),
+      P('j', 'Outside Supplier', 'Unknown', 'Source of supply', '', 'Unknown', ''),
+      P('k', 'Rob Hoe', 'Patron', 'Network head', 'Leadership', 'Wanted', '', 'org2'),
+      P('m', 'Dana Voe', '', 'Courier', 'Transport', 'Active', 'j', 'org2'),
+    ],
+    links: [
+      { id: 'l1', a: 'j', b: 'a', type: 'Supplier', note: '' },
+      { id: 'l2', a: 'd', b: 'h', type: 'Family', note: 'Cousins' },
+      { id: 'l3', a: 'i', b: 'd', type: 'Money flow', note: '' },
+    ],
+  };
+  const get = id => s.people.find(p => p.id === id);
+  s.people.forEach(p => Object.assign(p, blankRecords()));
+  get('j').mem.org2 = { parentId: 'k', role: 'Regional distributor', crew: 'Transport' };
+  Object.assign(get('m'), { vehicles: [{ plate: 'ABC-1234', state: 'XX', year: '2021', make: 'Example', model: 'Sedan', color: 'Black', vin: '', notes: 'Same car John Doe uses' }] });
+  Object.assign(get('a'), {
+    phones: [{ number: '(555) 010-0001', type: 'Mobile', carrier: 'Example Wireless', notes: 'Primary line' }],
+    addresses: [{ address: '100 Example Ave, Springfield', type: 'Residence', dates: '2023 – present', notes: '' }],
+    vehicles: [{ plate: 'ABC1234', state: 'XX', year: '2021', make: 'Example', model: 'Sedan', color: 'Black', vin: '', notes: 'Seen at meetings' }],
+    cases: [{ caseNo: '2025-000123', agency: 'Example PD', date: '2025-03-14', status: 'Open', type: 'Conspiracy to distribute', role: 'Suspect', officer: '', notes: 'Main investigation' }],
+    warrants: [{ number: 'W-25-0456', kind: 'Arrest', status: 'Active', issued: '2025-06-01', charge: 'Conspiracy to distribute', court: 'Example County Superior Court', notes: '' }],
+    history: [{ date: '2016-08-02', charge: 'Possession with intent to distribute', agency: 'Example PD', disposition: 'Convicted', sentence: '4 years', docket: '', notes: '' }],
+  });
+  Object.assign(get('b'), {
+    addresses: [{ address: '100 Example Ave., Springfield', type: 'Residence', dates: '2024', notes: '' }],
+    cases: [{ caseNo: '2025-000123', agency: 'Example PD', date: '2025-03-14', status: 'Open', type: 'Conspiracy to distribute', role: 'Suspect', officer: '', notes: '' }],
+  });
+  Object.assign(get('d'), {
+    phones: [{ number: '555-010-0099', type: 'Burner / prepaid', carrier: '', notes: '' }],
+    vehicles: [{ plate: 'XYZ-987', state: 'XX', year: '2018', make: 'Example', model: 'Pickup', color: 'White', vin: '', notes: '' }],
+    cases: [{ caseNo: '2025-000123', agency: 'Example PD', date: '2025-03-14', status: 'Open', type: 'Conspiracy to distribute', role: 'Suspect', officer: '', notes: '' }],
+  });
+  Object.assign(get('f'), {
+    phones: [{ number: '5550100099', type: 'Mobile', carrier: '', notes: 'Same number as Flaco\'s burner' }],
+    vehicles: [{ plate: 'XYZ 987', state: 'XX', year: '', make: '', model: '', color: 'White', vin: '', notes: 'Driving it on traffic stop' }],
+    history: [{ date: '2022-11-20', charge: 'Simple possession', agency: 'Example County SO', disposition: 'Plea', sentence: 'Probation', docket: '', notes: '' }],
+  });
+  const out = sanitize(s);
+  Object.assign(out.people.find(p => p.id === 'a'), { caution: ['Armed', 'Violent history'], cautionNote: 'Known to carry a handgun' });
+  Object.assign(out.people.find(p => p.id === 'h'), { caution: ['Assaults officers'], cautionNote: '' });
+  return out;
+}
+
+const byId = id => state.people.find(p => p.id === id);
+function crewColor(crew) {
+  if (!crew) return '#c4ccd6';
+  let h = 0; for (const c of crew.toLowerCase()) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return CREW_COLORS[h % CREW_COLORS.length];
+}
+function descendants(id) {
+  const out = new Set(), stack = [id];
+  while (stack.length) { const cur = stack.pop(); for (const p of state.people) if (p.parentId === cur && !out.has(p.id)) { out.add(p.id); stack.push(p.id); } }
+  return out;
+}
+function initials(name) { return (name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(s => s[0].toUpperCase()).join('') || '?'; }
+function clip(s, n) { s = s || ''; return s.length > n ? s.slice(0, n - 1) + '…' : s; }
+function matches(p) {
+  if (!query) return true;
+  const q = query.toLowerCase();
+  const vals = [p.name, p.alias, p.role, p.crew, p.location, p.notes, p.status, ...p.caution, p.cautionNote, hasCaution(p) ? 'caution' : ''];
+  for (const s of SECTIONS) for (const e of p[s.key] || [])
+    for (const [k, v] of Object.entries(e)) k === 'files' ? vals.push(...v.map(f => f.name)) : vals.push(v);
+  if (vals.some(v => (v || '').toLowerCase().includes(q))) return true;
+  // also match phone numbers / plates regardless of formatting
+  const qd = q.replace(/[^a-z0-9]/g, '');
+  return qd.length >= 3 && vals.some(v => (v || '').toLowerCase().replace(/[^a-z0-9]/g, '').includes(qd));
+}
+
+// ---------- layout ----------
+// ---------- filters ----------
+const filters = { statuses: new Set(), crews: new Set(), flags: new Set(), hide: false };
+const filterCount = () => filters.statuses.size + filters.crews.size + filters.flags.size;
+function passFilter(p) {
+  if (filters.statuses.size && !filters.statuses.has(p.status)) return false;
+  if (filters.crews.size && !filters.crews.has(p.crew || '(no crew)')) return false;
+  if (filters.flags.has('warrant') && !activeWarrants(p)) return false;
+  if (filters.flags.has('case') && !openCases(p)) return false;
+  if (filters.flags.has('caution') && !hasCaution(p)) return false;
+  return true;
+}
+const passes = p => matches(p) && passFilter(p);
+const filtering = () => !!query || filterCount() > 0;
+
+function layout() {
+  // In "hide" mode, people who don't match are removed and their subordinates attach to the nearest visible boss.
+  const all = members();
+  const vis = filters.hide && filtering() ? new Set(all.filter(passes).map(p => p.id)) : null;
+  const people = vis ? all.filter(p => vis.has(p.id)) : all;
+  const ep = {};
+  for (const p of people) { let c = p.parentId; if (vis) while (c && !vis.has(c)) c = (byId(c) || {}).parentId || ''; ep[p.id] = c; }
+  const kids = {}; people.forEach(p => kids[p.id] = []);
+  const roots = [];
+  people.forEach(p => (ep[p.id] && kids[ep[p.id]] ? kids[ep[p.id]].push(p) : roots.push(p)));
+  const wid = {};
+  const width = p => {
+    const c = collapsed.has(p.id) ? [] : kids[p.id];
+    const w = c.length ? Math.max(W, c.reduce((s, ch) => s + width(ch), 0) + HGAP * (c.length - 1)) : W;
+    return (wid[p.id] = w);
+  };
+  const pos = {};
+  const place = (p, left, depth) => {
+    const ww = wid[p.id];
+    pos[p.id] = { x: left + ww / 2, y: depth * VGAP };
+    const c = collapsed.has(p.id) ? [] : kids[p.id];
+    const total = c.reduce((s, ch) => s + wid[ch.id], 0) + HGAP * Math.max(0, c.length - 1);
+    let l = left + (ww - total) / 2;
+    for (const ch of c) { place(ch, l, depth + 1); l += wid[ch.id] + HGAP; }
+  };
+  let left = 0;
+  for (const r of roots) { width(r); place(r, left, 0); left += wid[r.id] + HGAP * 3; }
+  return { pos, kids, ep, people };
+}
+
+// ---------- rendering ----------
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function txt(parent, x, y, s, attrs) {
+  const t = el('text', Object.assign({ x, y, 'font-family': 'system-ui, -apple-system, Segoe UI, Roboto, sans-serif' }, attrs), parent);
+  t.textContent = s; return t;
+}
+
+function render() {
+  const { pos, kids, ep, people } = layout();
+  lastPos = pos;
+  vp.innerHTML = '';
+  const defs = el('defs', {}, vp);
+  const gEdges = el('g', {}, vp), gLinks = el('g', {}, vp), gNodes = el('g', {}, vp), gLabels = el('g', {}, vp);
+  const anyQuery = filtering();
+
+  // hierarchy edges (dotted when people in between are hidden by a filter)
+  for (const p of people) {
+    const par = ep[p.id];
+    if (!par || !pos[p.id] || !pos[par]) continue;
+    const a = pos[par], b = pos[p.id], mid = a.y + H / 2 + (VGAP - H) / 2;
+    el('path', { d: `M${a.x},${a.y + H / 2} V${mid} H${b.x} V${b.y - H / 2}`, fill: 'none', stroke: '#8796a8', 'stroke-width': 1.6,
+      'stroke-dasharray': par !== p.parentId ? '2 4' : 'none',
+      opacity: anyQuery && !(passes(p) || passes(byId(par))) ? 0.25 : 1 }, gEdges);
+  }
+  // association links
+  for (const l of state.links) {
+    const a = pos[l.a], b = pos[l.b];
+    if (!a || !b) continue;
+    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
+    const off = Math.min(80, len * 0.2);
+    const cx = mx - dy / len * off, cy = my + dx / len * off;
+    const color = LINK_TYPES[l.type] || '#7b8794';
+    const dim = anyQuery && !(passes(byId(l.a)) || passes(byId(l.b)));
+    const hl = selected && (l.a === selected || l.b === selected);
+    el('path', { d: `M${a.x},${a.y} Q${cx},${cy} ${b.x},${b.y}`, fill: 'none', stroke: color, 'stroke-width': hl ? 3 : 2,
+      'stroke-dasharray': '6 5', opacity: dim ? 0.2 : 0.9 }, gLinks);
+    const label = l.type + (l.note ? ': ' + clip(l.note, 24) : '');
+    const lx = 0.25 * a.x + 0.5 * cx + 0.25 * b.x, ly = 0.25 * a.y + 0.5 * cy + 0.25 * b.y;
+    txt(gLabels, lx, ly + 4, label, { 'font-size': 11, 'font-weight': 600, fill: color, 'text-anchor': 'middle',
+      stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke', 'stroke-linejoin': 'round', opacity: dim ? 0.2 : 1 });
+  }
+  // nodes
+  for (const p of people) {
+    const c = pos[p.id]; if (!c) continue;
+    const g = el('g', { class: 'node', transform: `translate(${c.x - W / 2},${c.y - H / 2})`, 'data-id': p.id }, gNodes);
+    const isSel = p.id === selected, hit = anyQuery && passes(p), glow = hit && !filters.hide;
+    if (anyQuery && !hit) g.setAttribute('opacity', 0.3);
+    el('rect', { x: 0, y: 0, width: W, height: H, rx: 8, fill: '#fff',
+      stroke: isSel ? '#1e3a8a' : glow ? '#f5b301' : '#c9d1db', 'stroke-width': isSel || glow ? 3 : 1.2 }, g);
+    el('rect', { x: 0, y: 0, width: 7, height: H, rx: 3, fill: STATUSES[p.status] || STATUSES.Unknown }, g);
+    // photo or initials
+    const cid = 'clip-' + p.id;
+    const cp = el('clipPath', { id: cid }, defs); el('circle', { cx: 38, cy: H / 2, r: 23 }, cp);
+    if (p.photo) {
+      el('image', { href: p.photo, x: 15, y: H / 2 - 23, width: 46, height: 46, 'clip-path': `url(#${cid})`, preserveAspectRatio: 'xMidYMid slice' }, g);
+      el('circle', { cx: 38, cy: H / 2, r: 23, fill: 'none', stroke: '#c9d1db' }, g);
+    } else {
+      el('circle', { cx: 38, cy: H / 2, r: 23, fill: '#e3e8ee' }, g);
+      txt(g, 38, H / 2 + 5, initials(p.name), { 'font-size': 15, 'font-weight': 700, fill: '#5b6878', 'text-anchor': 'middle' });
+    }
+    txt(g, 70, 22, clip(p.name || '(unnamed)', 20), { 'font-size': 14, 'font-weight': 700, fill: '#1d2733' });
+    if (p.alias) txt(g, 70, 38, clip('aka "' + p.alias + '"', 24), { 'font-size': 12, 'font-style': 'italic', fill: '#4b5563' });
+    txt(g, 70, p.alias ? 54 : 40, clip(p.role, 24), { 'font-size': 12, fill: '#374151' });
+    txt(g, 70, 74, p.status, { 'font-size': 11, 'font-weight': 700, fill: STATUSES[p.status] });
+    if (p.crew) {
+      const cw = Math.min(110, 12 + clip(p.crew, 14).length * 6.2);
+      el('rect', { x: W - cw - 8, y: 63, width: cw, height: 16, rx: 8, fill: crewColor(p.crew), opacity: 0.15 }, g);
+      txt(g, W - cw / 2 - 8, 75, clip(p.crew, 14), { 'font-size': 10.5, 'font-weight': 600, fill: crewColor(p.crew), 'text-anchor': 'middle' });
+    }
+    // alert badges on the top edge of the card
+    let bx = W - 8;
+    const badge = (label, fill, tip) => {
+      const bw = 14 + label.length * 7.3; bx -= bw;
+      const bg = el('g', {}, g);
+      el('rect', { x: bx, y: -9, width: bw, height: 17, rx: 8.5, fill, stroke: '#fff', 'stroke-width': 1.5 }, bg);
+      txt(bg, bx + bw / 2, 3.5, label, { 'font-size': 10, 'font-weight': 700, fill: '#fff', 'text-anchor': 'middle', 'letter-spacing': 0.3 });
+      el('title', {}, bg).textContent = tip;
+      bx -= 5;
+    };
+    const aw = activeWarrants(p), oc = openCases(p);
+    if (aw) badge(aw > 1 ? aw + ' WARRANTS' : 'WARRANT', '#c0392b', aw + ' active warrant' + (aw > 1 ? 's' : ''));
+    if (oc) badge(oc + ' OPEN CASE' + (oc > 1 ? 'S' : ''), '#2c6fbb', oc + ' open or pending case' + (oc > 1 ? 's' : ''));
+    if (hasCaution(p)) {
+      const cg = el('g', {}, g);
+      el('path', { d: 'M4,-15 L19,11 L-11,11 Z', fill: '#f5b301', stroke: '#1d2733', 'stroke-width': 1.8, 'stroke-linejoin': 'round' }, cg);
+      txt(cg, 4, 8, '!', { 'font-size': 15, 'font-weight': 800, fill: '#1d2733', 'text-anchor': 'middle' });
+      el('title', {}, cg).textContent = 'CAUTION: ' + cautionText(p);
+    }
+    const nOrgs = Object.keys(p.mem).length;
+    if (nOrgs > 1) {
+      const og = el('g', {}, g);
+      el('circle', { cx: 57, cy: 64, r: 9, fill: '#7c3aed', stroke: '#fff', 'stroke-width': 2 }, og);
+      txt(og, 57, 68, String(nOrgs), { 'font-size': 11, 'font-weight': 800, fill: '#fff', 'text-anchor': 'middle' });
+      el('title', {}, og).textContent = 'In ' + nOrgs + ' organizations: ' + orgsOf(p).map(o => o.name).join(', ');
+    }
+    const hitArea = el('circle', { cx: 38, cy: H / 2, r: 25, fill: 'transparent' }, g);
+    el('title', {}, hitArea).textContent = 'Open full profile';
+    hitArea.addEventListener('click', e => { e.stopPropagation(); select(p.id); openProfile(p.id); });
+    g.addEventListener('click', e => { e.stopPropagation(); select(p.id); });
+    g.addEventListener('dblclick', e => { e.stopPropagation(); openProfile(p.id); });
+    el('title', {}, g).textContent = 'Click to select · drag onto another person to change who they report to';
+    // collapse toggle
+    const n = kids[p.id].length;
+    if (n) {
+      const t = el('g', { class: 'node', 'data-toggle': '1', transform: `translate(${W / 2},${H})` }, g);
+      const isC = collapsed.has(p.id);
+      el('circle', { r: isC ? 12 : 9, fill: isC ? '#1e2a3a' : '#fff', stroke: '#8796a8' }, t);
+      txt(t, 0, 4, isC ? '+' + n : '−', { 'font-size': isC ? 10 : 13, 'font-weight': 700, fill: isC ? '#fff' : '#5b6878', 'text-anchor': 'middle' });
+      t.addEventListener('click', e => { e.stopPropagation(); isC ? collapsed.delete(p.id) : collapsed.add(p.id); render(); });
+    }
+  }
+  applyView();
+  updateFilterUI();
+}
+
+function applyView() { vp.setAttribute('transform', `translate(${view.x},${view.y}) scale(${view.k})`); }
+
+function fit() {
+  if (!members().length) { view = { x: 40, y: 40, k: 1 }; applyView(); return; }
+  const b = vp.getBBox(), r = svg.getBoundingClientRect(), pad = 40;
+  const fpEl = document.getElementById('filterPanel');
+  const off = fpEl && fpEl.classList.contains('open') ? fpEl.offsetWidth + 10 : 0, avail = r.width - off;
+  const k = Math.min(1.2, Math.max(0.15, Math.min((avail - pad * 2) / b.width, (r.height - pad * 2 - 60) / b.height)));
+  view = { k, x: off + (avail - b.width * k) / 2 - b.x * k, y: pad + 10 - b.y * k };
+  applyView();
+}
+
+function legend() {
+  $('#legend').innerHTML =
+    '<div class="row"><b>Status:</b>' + Object.entries(STATUSES).map(([k, c]) => `<span><span class="sw" style="background:${c}"></span>${k}</span>`).join('') + '</div>' +
+    '<div class="row"><b>Links:</b>' + Object.entries(LINK_TYPES).map(([k, c]) => `<span><span class="ln" style="border-color:${c}"></span>${k}</span>`).join('') + '</div>' +
+    '<div class="row"><b>Badges:</b><span><span class="sw" style="background:#c0392b;border-radius:6px;width:16px"></span>Active warrant</span><span><span class="sw" style="background:#2c6fbb;border-radius:6px;width:16px"></span>Open / pending cases</span><span><b style="color:#d49b00;font-size:14px">▲</b> Officer safety caution</span><span><b style="display:inline-block;width:14px;height:14px;border-radius:50%;background:#7c3aed;color:#fff;font-size:10px;text-align:center;line-height:14px;vertical-align:-2px">2</b> In several organizations</span></div>' +
+    '<div class="row" style="color:#6b7786">Solid lines = chain of command (dotted = people in between are hidden). Drag a card onto someone to change who they report to. Drag the background to pan, scroll to zoom.</div>';
+}
+
+// ---------- side panel ----------
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+function select(id) { selected = id; renderPanel(); render(); if (id) openSheet(); }
+const isPhone = () => matchMedia('(max-width: 760px)').matches;
+function openSheet() { if (isPhone()) { document.body.classList.add('sheet-open'); $('#sheet').scrollTop = 0; } }
+function closeSheet() { document.body.classList.remove('sheet-open'); }
+
+function renderPanel() {
+  const p = selected && byId(selected);
+  if (!p) return renderSummary();
+  if (!inOrg(p)) return renderOutsider(p);
+  const desc = descendants(p.id);
+  const others = members().filter(o => o.id !== p.id).sort((a, b) => a.name.localeCompare(b.name));
+  const supOpts = ['<option value="">— None (top level) —</option>'].concat(
+    others.filter(o => !desc.has(o.id)).map(o => `<option value="${esc(o.id)}" ${o.id === p.parentId ? 'selected' : ''}>${esc(o.name || '(unnamed)')}</option>`)).join('');
+  const myLinks = state.links.filter(l => l.a === p.id || l.b === p.id);
+  const subs = members().filter(o => o.parentId === p.id);
+  panel.innerHTML = `
+    <h2>Person details</h2>
+    <div class="photoRow">
+      <span id="pPhotoOpen" title="Open full profile">${p.photo ? `<img src="${esc(p.photo)}" alt="">` : `<div class="ph">${esc(initials(p.name))}</div>`}</span>
+      <div class="btns" style="margin:0"><button id="pPhoto">${p.photo ? 'Change' : 'Add'} photo</button>${p.photo ? '<button id="pPhotoRm">Remove</button>' : ''}</div>
+    </div>
+    <div class="btns"><button class="primary" id="pProfile" style="width:100%">Open full profile: phones, vehicles, addresses, cases, history</button></div>
+    <div class="recSummary">${activeWarrants(p) ? `<b style="color:#c0392b">${activeWarrants(p)} active warrant(s)</b> · ` : ''}${p.warrants.length} warrants · ${p.phones.length} phones · ${p.vehicles.length} vehicles · ${p.addresses.length} addresses · ${p.cases.length} cases · ${p.history.length} history</div>
+    <label>Name</label><input data-f="name" value="${esc(p.name)}">
+    <div class="grid2">
+      <div><label>Alias / moniker</label><input data-f="alias" value="${esc(p.alias)}"></div>
+      <div><label>Status</label><select data-f="status">${Object.keys(STATUSES).map(s => `<option ${s === p.status ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
+    </div>
+    <label>Role / position</label><input data-f="role" value="${esc(p.role)}">
+    <div class="grid2">
+      <div><label>Crew / cell</label><input data-f="crew" list="crewList" value="${esc(p.crew)}"></div>
+      <div><label>DOB</label><input data-f="dob" value="${esc(p.dob)}" placeholder="YYYY-MM-DD"></div>
+    </div>
+    <datalist id="crewList">${[...new Set(members().map(o => o.crew).filter(Boolean))].map(c => `<option value="${esc(c)}">`).join('')}</datalist>
+    <label>Location / territory</label><input data-f="location" value="${esc(p.location)}">
+    <label>Reports to</label><select id="pParent">${supOpts}</select>
+    <label>Notes</label><textarea data-f="notes">${esc(p.notes)}</textarea>
+    <h3>⚠ Officer safety</h3>
+    ${cautionEditor(p)}
+    <h3>Organizations</h3>
+    ${state.orgs.map(o => { const m = p.mem[o.id], boss = m && m.parentId && byId(m.parentId); return `<div class="orgItem${o.id === state.activeOrg ? ' cur' : ''}">
+      <input type="checkbox" data-mem="${esc(o.id)}" ${m ? 'checked' : ''} title="${m ? 'Remove from' : 'Add to'} this organization">
+      <span class="t"><b>${esc(o.name)}</b>${o.id === state.activeOrg ? ' <span class="muted">(showing)</span>' : ''}${m && o.id !== state.activeOrg ? `<br><span class="muted">${esc([m.role, boss && 'reports to ' + boss.name].filter(Boolean).join(' · ') || 'top level')}</span>` : ''}</span>
+      ${m && o.id !== state.activeOrg ? `<button data-switchorg="${esc(o.id)}">View</button>` : ''}</div>`; }).join('')}
+    <div class="btns">
+      <button class="primary" id="pAddSub">+ Add subordinate</button>
+      <button class="danger" id="pDel">Delete person</button>
+    </div>
+
+    <h3>Subordinates (${subs.length})</h3>
+    ${subs.length ? subs.map(s => `<div class="linkItem"><span class="t"><a data-go="${esc(s.id)}">${esc(s.name || '(unnamed)')}</a> <span class="muted">${esc(s.role)}</span></span></div>`).join('') : '<div class="muted">None</div>'}
+
+    <h3>Other connections (${myLinks.length})</h3>
+    ${myLinks.map(l => { const o = byId(l.a === p.id ? l.b : l.a); return `<div class="linkItem">
+        <span class="sw" style="width:10px;height:10px;border-radius:2px;background:${LINK_TYPES[l.type]}"></span>
+        <span class="t"><b>${esc(l.type)}</b> · <a data-go="${esc(o.id)}">${esc(o.name || '(unnamed)')}</a>${l.note ? `<br><span class="muted">${esc(l.note)}</span>` : ''}</span>
+        <button data-unlink="${esc(l.id)}" title="Remove connection">✕</button></div>`; }).join('') || '<div class="muted">None</div>'}
+    ${others.length ? `
+    <label>Connect to</label>
+    <select id="lTo">${others.map(o => `<option value="${esc(o.id)}">${esc(o.name || '(unnamed)')}</option>`).join('')}</select>
+    <div class="grid2">
+      <div><label>Type</label><select id="lType">${Object.keys(LINK_TYPES).map(t => `<option>${t}</option>`).join('')}</select></div>
+      <div><label>Note (optional)</label><input id="lNote"></div>
+    </div>
+    <div class="btns"><button id="lAdd">+ Add connection</button></div>` : ''}
+  `;
+  panel.querySelectorAll('[data-f]').forEach(inp => {
+    const ev = inp.tagName === 'SELECT' ? 'change' : 'input';
+    inp.addEventListener(ev, () => { p[inp.dataset.f] = inp.value; save(); render(); });
+  });
+  $('#pParent').addEventListener('change', e => { p.parentId = e.target.value; collapsed.delete(p.parentId); save(); render(); });
+  $('#pAddSub').onclick = () => addPerson(p.id);
+  panel.querySelectorAll('[data-mem]').forEach(cb => cb.onchange = () => setMembership(p, cb.dataset.mem, cb.checked));
+  panel.querySelectorAll('[data-switchorg]').forEach(b => b.onclick = () => switchOrg(b.dataset.switchorg, p.id));
+  $('#pDel').onclick = () => deletePerson(p.id);
+  $('#pPhoto').onclick = () => $('#photoFile').click();
+  $('#pProfile').onclick = $('#pPhotoOpen').onclick = () => openProfile(p.id);
+  const rm = $('#pPhotoRm'); if (rm) rm.onclick = () => { p.photo = ''; save(); renderPanel(); render(); };
+  panel.querySelectorAll('[data-go]').forEach(a => a.onclick = () => select(a.dataset.go));
+  panel.querySelectorAll('[data-unlink]').forEach(b => b.onclick = () => { state.links = state.links.filter(l => l.id !== b.dataset.unlink); save(); renderPanel(); render(); });
+  const la = $('#lAdd');
+  if (la) la.onclick = () => {
+    const to = $('#lTo').value;
+    state.links.push({ id: uid(), a: p.id, b: to, type: $('#lType').value, note: $('#lNote').value.trim() });
+    save(); renderPanel(); render();
+  };
+}
+
+function renderSummary() {
+  const ms = members(), mids = new Set(ms.map(p => p.id));
+  const counts = {}; Object.keys(STATUSES).forEach(s => counts[s] = 0);
+  ms.forEach(p => counts[p.status]++);
+  const crews = {}; ms.forEach(p => { if (p.crew) crews[p.crew] = (crews[p.crew] || 0) + 1; });
+  const outsiders = state.people.filter(p => !mids.has(p.id)).sort((a, b) => a.name.localeCompare(b.name));
+  const multi = ms.filter(p => Object.keys(p.mem).length > 1);
+  panel.innerHTML = `
+    <h2>Overview</h2>
+    <div class="muted">Click a person on the chart to view and edit details. Use <b>+ Person</b> to add someone at the top level, or select a person and use <b>+ Add subordinate</b>.</div>
+    <h3>${esc(orgName())}: ${ms.length} people · ${state.links.filter(l => mids.has(l.a) && mids.has(l.b)).length} connections</h3>
+    <div class="stat"><span style="color:#c0392b;font-weight:600">People with active warrants</span><b>${ms.filter(activeWarrants).length}</b></div>
+    <div class="stat"><span style="color:#a37700;font-weight:600">People with caution flags</span><b>${ms.filter(hasCaution).length}</b></div>
+    <div class="stat"><span style="color:#2c6fbb;font-weight:600">People with open cases</span><b>${ms.filter(openCases).length}</b></div>
+    <div class="stat"><span style="color:#7c3aed;font-weight:600">Also in other organizations</span><b>${multi.length}</b></div>
+    <h3>By status</h3>
+    ${Object.entries(counts).map(([s, n]) => `<div class="stat"><span><span class="sw" style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:${STATUSES[s]}"></span>${s}</span><b>${n}</b></div>`).join('')}
+    ${Object.keys(crews).length ? '<h3>Crews / cells</h3>' + Object.entries(crews).sort((a, b) => b[1] - a[1]).map(([c, n]) => `<div class="stat"><span style="color:${crewColor(c)};font-weight:600">${esc(c)}</span><b>${n}</b></div>`).join('') : ''}
+    <h3>Organizations (${state.orgs.length})</h3>
+    ${state.orgs.map(o => `<div class="orgItem${o.id === state.activeOrg ? ' cur' : ''}"><span class="t"><b>${esc(o.name)}</b><br><span class="muted">${state.people.filter(p => inOrg(p, o.id)).length} people</span></span>
+      ${o.id === state.activeOrg ? '<span class="muted">showing</span>' : `<button data-switchorg="${esc(o.id)}">View</button>`}</div>`).join('')}
+    <div class="btns"><button id="sNewOrg">+ New organization</button>${state.orgs.length > 1 ? '<button class="danger" id="sDelOrg">Delete this organization</button>' : ''}</div>
+    ${outsiders.length ? `<label>Add someone from another organization</label>
+      <select id="sOutsider">${outsiders.map(p => `<option value="${esc(p.id)}">${esc(p.name || '(unnamed)')} (${esc(orgsOf(p).map(o => o.name).join(', '))})</option>`).join('')}</select>
+      <div class="btns"><button id="sAddOutsider">+ Add to ${esc(orgName())}</button></div>` : ''}
+    <h3>🔒 App lock</h3>
+    ${lockInfo() ? `<div class="muted">On. Everything stored in this browser is encrypted and needs your password to open.</div>
+      <label>Lock automatically after</label>
+      <select id="sIdle">${[[5, '5 minutes'], [15, '15 minutes'], [30, '30 minutes'], [60, '1 hour'], [0, 'Never (only when I click Lock)']].map(([m, l]) => `<option value="${m}" ${+lockInfo().idleMin === m ? 'selected' : ''}>${l} of inactivity</option>`).join('')}</select>
+      <div class="btns"><button id="sLockNow">Lock now</button><button id="sLockPw">Change password</button><button class="danger" id="sLockOff">Turn off</button></div>`
+    : `<div class="muted">Off. Anyone who uses this computer can open your charts, profiles and attachments.</div>
+      <div class="btns"><button class="primary" id="sLockOn">Turn on app lock</button></div>`}
+    ${installHelpHtml()}
+    <h3>Backups</h3>
+    <div class="stat"><span>Last backup file</span><b>${meta.lastBackup ? relTime(meta.lastBackup) : 'never'}</b></div>
+    <div class="stat"><span>Unsaved changes</span><b>${meta.dirtySince ? 'since ' + relTime(meta.dirtySince) : 'none'}</b></div>
+    <label>Remind me to save a backup when changes are older than</label>
+    <select id="sRemind">${[[2, '2 hours'], [24, '1 day'], [72, '3 days'], [168, '1 week'], [0, 'Never remind me']].map(([h, l]) => `<option value="${h}" ${+meta.remindHours === h ? 'selected' : ''}>${l}</option>`).join('')}</select>
+    <div class="notice">Your chart is stored only in this browser on this computer. Nothing is sent over the internet. Use <b>Save file</b> to keep a password-protected backup or move it to another computer, and follow your agency's rules for handling case data.</div>
+  `;
+  panel.querySelectorAll('[data-switchorg]').forEach(b => b.onclick = () => switchOrg(b.dataset.switchorg));
+  $('#sNewOrg').onclick = newOrg;
+  if ($('#sDelOrg')) $('#sDelOrg').onclick = deleteOrg;
+  if ($('#sAddOutsider')) $('#sAddOutsider').onclick = () => { const p = byId($('#sOutsider').value); setMembership(p, state.activeOrg, true); select(p.id); };
+  $('#sRemind').onchange = e => { meta.remindHours = +e.target.value; saveMeta(); checkBackup(); };
+  if ($('#sLockOn')) $('#sLockOn').onclick = turnOnLock;
+  if ($('#sLockNow')) $('#sLockNow').onclick = lockNow;
+  if ($('#sLockPw')) $('#sLockPw').onclick = changeLockPassword;
+  if ($('#sLockOff')) $('#sLockOff').onclick = turnOffLock;
+  if ($('#sIdle')) $('#sIdle').onchange = e => { const i = lockInfo(); i.idleMin = +e.target.value; localStorage.setItem(LOCK, JSON.stringify(i)); };
+}
+
+// Panel for a person who is not in the organization being shown (reached from a shared record or the timeline)
+function renderOutsider(p) {
+  panel.innerHTML = `<h2>${esc(p.name || '(unnamed)')}</h2>
+    <div class="photoRow"><span id="pPhotoOpen" title="Open full profile">${p.photo ? `<img src="${esc(p.photo)}" alt="">` : `<div class="ph">${esc(initials(p.name))}</div>`}</span>
+      <div class="muted">Not in <b>${esc(orgName())}</b>.</div></div>
+    <div class="btns"><button class="primary" id="pProfile" style="width:100%">Open full profile</button></div>
+    <h3>Member of</h3>
+    ${orgsOf(p).map(o => `<div class="orgItem"><span class="t"><b>${esc(o.name)}</b><br><span class="muted">${esc(p.mem[o.id].role || '')}</span></span><button data-switchorg="${esc(o.id)}">View</button></div>`).join('')}
+    <div class="btns"><button id="pJoin">+ Add to ${esc(orgName())}</button></div>`;
+  $('#pProfile').onclick = $('#pPhotoOpen').onclick = () => openProfile(p.id);
+  $('#pJoin').onclick = () => { setMembership(p, state.activeOrg, true); renderPanel(); };
+  panel.querySelectorAll('[data-switchorg]').forEach(b => b.onclick = () => switchOrg(b.dataset.switchorg, p.id));
+}
+
+// ---------- organizations ----------
+function renderOrgSelect() {
+  $('#orgSel').innerHTML = state.orgs.map(o => `<option value="${esc(o.id)}" ${o.id === state.activeOrg ? 'selected' : ''}>${esc(o.name)}</option>`).join('') +
+    '<option value="__new">+ New organization…</option>';
+  $('#title').value = orgName();
+}
+function switchOrg(id, keepSelected) {
+  if (!orgById(id)) return;
+  state.activeOrg = id;
+  selected = keepSelected && inOrg(byId(keepSelected)) ? keepSelected : null;
+  collapsed.clear(); filters.crews.clear();
+  if (profileId) closeProfile();
+  saveQuiet(); boot();
+}
+function newOrg() {
+  const name = (prompt('Name of the new organization:', '') || '').trim();
+  if (!name) { renderOrgSelect(); return; }
+  const o = { id: 'o' + uid(), name };
+  state.orgs.push(o); save(); switchOrg(o.id);
+}
+function deleteOrg() {
+  const o = orgById(state.activeOrg), ms = members();
+  const only = ms.filter(p => Object.keys(p.mem).length === 1), shared = ms.length - only.length;
+  if (!confirm(`Delete the organization "${o.name}"?\n\n${only.length} people who are only in this organization will be deleted, with their records and attachments.` +
+    (shared ? `\n${shared} people who are also in other organizations will stay there.` : '') + '\n\nThis cannot be undone (unless you have a backup file).')) return;
+  const gone = new Set(only.map(p => p.id));
+  deleteFiles(only.flatMap(personFileIds));
+  state.people = state.people.filter(p => !gone.has(p.id));
+  state.people.forEach(p => { delete p.mem[o.id]; });
+  state.links = state.links.filter(l => !gone.has(l.a) && !gone.has(l.b));
+  state.orgs = state.orgs.filter(x => x.id !== o.id);
+  save(); switchOrg(state.orgs[0].id);
+}
+function setMembership(p, oid, on) {
+  if (on) {
+    if (!p.mem[oid]) { p.mem[oid] = { parentId: '', role: '', crew: '' }; save(); toast(`${p.name} added to ${orgById(oid).name}`); }
+  } else {
+    if (!p.mem[oid]) return;
+    if (Object.keys(p.mem).length === 1) { alert('This is the only organization this person is in. To remove them completely, use "Delete person".'); renderPanel(); return; }
+    if (!confirm(`Remove ${p.name} from ${orgById(oid).name}? They stay in their other organizations with all their records.`)) { renderPanel(); return; }
+    state.people.forEach(o => { const m = o.mem[oid]; if (m && m.parentId === p.id) m.parentId = p.mem[oid].parentId; });
+    delete p.mem[oid];
+    if (oid === state.activeOrg && selected === p.id) selected = null;
+    save();
+  }
+  renderPanel(); render();
+}
+$('#orgSel').addEventListener('change', e => { e.target.value === '__new' ? newOrg() : switchOrg(e.target.value); });
+
+// ---------- actions ----------
+function addPerson(parentId) {
+  const p = attachOrgFields({ id: uid(), name: 'New person', alias: '', status: 'Unknown', dob: '', location: '', notes: '', photo: '', caution: [], cautionNote: '', ...blankRecords(),
+    mem: { [state.activeOrg]: { parentId: parentId || '', role: '', crew: parentId ? (byId(parentId).crew || '') : '' } } });
+  state.people.push(p);
+  if (parentId) collapsed.delete(parentId);
+  save(); select(p.id);
+  const nameInput = panel.querySelector('[data-f="name"]'); if (nameInput) { nameInput.focus(); nameInput.select(); }
+}
+function deletePerson(id) {
+  const p = byId(id);
+  if (Object.keys(p.mem).length > 1) {
+    const others = orgsOf(p).filter(o => o.id !== state.activeOrg).map(o => o.name).join(', ');
+    if (!confirm(`${p.name} is also in: ${others}.\n\nOK = remove them from ${orgName()} only (they stay in the other organizations).\nCancel = keep them.\n\nTo delete them everywhere, remove them from the other organizations first.`)) return;
+    return setMembership(p, state.activeOrg, false);
+  }
+  if (!confirm(`Delete ${p.name || 'this person'}? Their subordinates will move up to report to ${p.parentId ? (byId(p.parentId).name || 'their supervisor') : 'no one'}.`)) return;
+  state.people.forEach(o => { if (o.parentId === id) o.parentId = p.parentId; });
+  deleteFiles(personFileIds(p));
+  state.people = state.people.filter(o => o.id !== id);
+  state.links = state.links.filter(l => l.a !== id && l.b !== id);
+  selected = null; save(); renderPanel(); render();
+}
+
+$('#photoFile').addEventListener('change', e => {
+  const f = e.target.files[0]; e.target.value = '';
+  const p = byId(profileId || selected);
+  if (!f || !p) return;
+  const img = new Image(), url = URL.createObjectURL(f);
+  img.onload = () => {
+    const s = 160, c = document.createElement('canvas'); c.width = c.height = s;
+    const m = Math.min(img.width, img.height);
+    c.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, s, s);
+    p.photo = c.toDataURL('image/jpeg', 0.85);
+    URL.revokeObjectURL(url); save(); renderPanel(); render();
+    if (profileId) renderProfile();
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); alert('Could not read that image.'); };
+  img.src = url;
+});
+
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+async function download(name, blob) {
+  // On iPhone the share sheet ("Save to Files") is the reliable way to save a file from an installed app.
+  if (isIOS && navigator.canShare) {
+    const file = new File([blob], name, { type: blob.type || 'application/octet-stream' });
+    if (navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const fileBase = () => ((state.orgs.length === 1 ? orgName() : 'Org-charts').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-') || 'org-chart') + '-' + new Date().toISOString().slice(0, 10);
+
+$('#btnExport').onclick = async () => {
+  const choice = await pwDialog({ title: 'Save chart file', confirm: true, allowPlain: true,
+    text: 'Protect the file with a password (recommended). It is encrypted with AES-256, and nobody can open it without the password. <b>If you forget the password, the file cannot be recovered.</b>' });
+  if (!choice) return;
+  const btn = $('#btnExport'), ids = allFileIds();
+  const out = Object.assign({}, state, { attachments: {} });
+  let missing = 0;
+  try {
+    for (let i = 0; i < ids.length; i++) {
+      btn.textContent = `Saving ${i + 1}/${ids.length}…`;
+      const rec = await fileStore.get(ids[i]);
+      if (!rec) { missing++; continue; }
+      out.attachments[ids[i]] = { name: rec.name, type: rec.type, data: await blobToDataURL(rec.blob) };
+    }
+    const text = JSON.stringify(out, null, ids.length ? 0 : 2);
+    if (choice.pw) {
+      btn.textContent = 'Encrypting…';
+      download(fileBase() + '.orgchart', new Blob([await encryptText(text, choice.pw)], { type: 'application/octet-stream' }));
+    } else download(fileBase() + '.json', new Blob([text], { type: 'application/json' }));
+    meta.lastBackup = Date.now(); meta.dirtySince = 0; meta.snoozeUntil = 0; saveMeta(); checkBackup(); if (!selected) renderPanel();
+    if (missing) alert(`Saved, but ${missing} attachment(s) could not be found in this browser and were left out.`);
+  } catch (err) { alert('Saving failed: ' + err.message); }
+  finally { btn.textContent = 'Save file'; }
+};
+$('#btnImport').onclick = () => $('#importFile').click();
+$('#importFile').addEventListener('change', e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  f.text().then(async t => {
+    let raw = JSON.parse(t);
+    if (raw && raw.format === 'orgchart-encrypted') {
+      let plain = null;
+      const ok = await pwDialog({ title: 'Open protected file', text: `<b>${esc(f.name)}</b> is password protected. Enter its password to open it.`,
+        check: async pw => { try { plain = await decryptText(raw, pw); return null; } catch { return 'Wrong password, or the file is damaged.'; } } });
+      if (!ok) return;
+      raw = JSON.parse(plain);
+    }
+    const s = sanitize(raw);
+    const att = raw.attachments && typeof raw.attachments === 'object' ? raw.attachments : {};
+    const ids = s.people.flatMap(personFileIds);
+    if (!confirm(`Open ${s.orgs.length} organization(s): ${s.orgs.map(o => o.name).join(', ')} (${s.people.length} people, ${ids.length} attachments)? This replaces everything currently in the browser.`)) return;
+    await fileDB.clear();
+    for (const id of ids) {
+      const a = att[id]; const blob = a && typeof a.data === 'string' ? dataURLToBlob(a.data) : null;
+      if (blob) await fileStore.put({ id, name: str(a.name), type: blob.type, size: blob.size, blob, added: Date.now() });
+    }
+    state = s; selected = null; collapsed.clear(); saveQuiet();
+    meta.lastBackup = Date.now(); meta.dirtySince = 0; saveMeta(); boot();
+  }).catch(err => alert('That file could not be opened: ' + (err && err.message || 'not a valid org chart file')));
+});
+// ---------- encryption (AES-256-GCM, key from password via PBKDF2-SHA256) ----------
+const b64e = u => btoa(String.fromCharCode(...u));
+const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function deriveKey(pw, salt, iterations) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function encryptText(text, pw) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), iterations = 600000;
+  const key = await deriveKey(pw, salt, iterations);
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(text));
+  const data = (await blobToDataURL(new Blob([ct]))).split(',')[1];
+  return JSON.stringify({ format: 'orgchart-encrypted', version: 1, cipher: 'AES-256-GCM', kdf: 'PBKDF2-SHA256', iterations, salt: b64e(salt), iv: b64e(iv), data });
+}
+async function decryptText(env, pw) {
+  const iterations = +env.iterations;
+  if (!(iterations >= 100000 && iterations <= 10000000) || typeof env.data !== 'string') throw new Error('bad file');
+  const key = await deriveKey(pw, b64d(env.salt), iterations);
+  const ct = await dataURLToBlob('data:application/octet-stream;base64,' + env.data).arrayBuffer();
+  return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(env.iv) }, key, ct));
+}
+function pwDialog({ title, text, confirm, allowPlain, check, okLabel }) {
+  return new Promise(resolve => {
+    const d = $('#dlg');
+    d.innerHTML = `<div class="dbox"><h2>${esc(title)}</h2><p>${text}</p>
+      <label>Password</label><input type="password" id="dPw" autocomplete="new-password">
+      ${confirm ? '<label>Confirm password</label><input type="password" id="dPw2" autocomplete="new-password">' : ''}
+      <label class="cb" style="margin-top:8px!important"><input type="checkbox" id="dShow"> Show password</label>
+      <div class="derr" id="dErr"></div>
+      <div class="btns">${allowPlain ? '<button id="dPlain" title="Anyone who gets the file can read it">Save without password</button>' : ''}
+        <span style="flex:1"></span><button id="dCancel">Cancel</button><button class="primary" id="dOk">${esc(okLabel || (confirm ? 'Save protected' : 'Open'))}</button></div></div>`;
+    d.classList.add('open'); $('#dPw').focus();
+    const err = m => { $('#dErr').textContent = m; };
+    const onKey = e => {
+      if (e.key === 'Escape') { e.stopPropagation(); done(null); }
+      else if (e.key === 'Enter') { e.preventDefault(); ok(); }
+    };
+    document.addEventListener('keydown', onKey, true);
+    const done = v => { document.removeEventListener('keydown', onKey, true); d.classList.remove('open'); d.innerHTML = ''; resolve(v); };
+    const ok = async () => {
+      const pw = $('#dPw').value;
+      if (!pw) return err('Enter a password.');
+      if (confirm) {
+        if (pw.length < 8) return err('Use at least 8 characters. A short phrase is best.');
+        if (pw !== $('#dPw2').value) return err('The passwords do not match.');
+      }
+      if (check) {
+        const b = $('#dOk'); b.disabled = true; b.textContent = 'Checking…'; err('');
+        const e = await check(pw);
+        if (e) { b.disabled = false; b.textContent = okLabel || 'Open'; $('#dPw').select(); return err(e); }
+      }
+      done({ pw });
+    };
+    $('#dOk').onclick = ok;
+    $('#dCancel').onclick = () => done(null);
+    if (allowPlain) $('#dPlain').onclick = () => done({ pw: '' });
+    $('#dShow').onchange = e => d.querySelectorAll('input[id^=dPw]').forEach(i => i.type = e.target.checked ? 'text' : 'password');
+  });
+}
+
+$('#btnNew').onclick = () => {
+  if (!confirm(`Start over with an empty chart? All ${state.orgs.length} organization(s), ${state.people.length} people and their attachments will be erased from this browser. Use "Save file" first if you want to keep them.`)) return;
+  const oid = 'o' + uid();
+  state = { orgs: [{ id: oid, name: 'Untitled organization' }], activeOrg: oid, people: [], links: [] }; selected = null; collapsed.clear(); saveQuiet();
+  meta.dirtySince = 0; saveMeta(); boot();
+  fileDB.clear().catch(() => {});
+};
+$('#btnAddRoot').onclick = () => addPerson('');
+$('#btnFit').onclick = fit;
+$('#title').addEventListener('input', e => { orgById(state.activeOrg).name = e.target.value; save(); const o = $('#orgSel').selectedOptions[0]; if (o) o.textContent = e.target.value; });
+$('#search').addEventListener('input', e => { query = e.target.value.trim(); render(); });
+
+$('#btnPng').onclick = () => {
+  if (!members().length) return;
+  const b = vp.getBBox(), pad = 40, titleH = 50, scale = 2;
+  const w = b.width + pad * 2, h = b.height + pad * 2 + titleH;
+  const clone = svg.cloneNode(true);
+  clone.removeAttribute('id'); clone.removeAttribute('class');
+  clone.setAttribute('xmlns', SVGNS);
+  clone.setAttribute('width', w * scale); clone.setAttribute('height', h * scale);
+  clone.setAttribute('viewBox', `${b.x - pad} ${b.y - pad - titleH} ${w} ${h}`);
+  clone.setAttribute('style', 'background:#fff');
+  const g = clone.querySelector('#viewport'); g.removeAttribute('transform');
+  const bg = document.createElementNS(SVGNS, 'rect');
+  Object.entries({ x: b.x - pad, y: b.y - pad - titleH, width: w, height: h, fill: '#fff' }).forEach(([k, v]) => bg.setAttribute(k, v));
+  clone.insertBefore(bg, clone.firstChild);
+  const t = document.createElementNS(SVGNS, 'text');
+  Object.entries({ x: b.x - pad + 20, y: b.y - pad - titleH + 38, 'font-size': 22, 'font-weight': 700, fill: '#1d2733', 'font-family': 'system-ui, sans-serif' }).forEach(([k, v]) => t.setAttribute(k, v));
+  t.textContent = orgName() + '  ·  ' + new Date().toLocaleDateString();
+  clone.appendChild(t);
+  const data = new XMLSerializer().serializeToString(clone);
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas'); c.width = w * scale; c.height = h * scale;
+    const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(img, 0, 0);
+    c.toBlob(bl => download(fileBase() + '.png', bl), 'image/png');
+  };
+  img.onerror = () => alert('Image export failed in this browser.');
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(data);
+};
+
+// ---------- pan & zoom ----------
+// Mouse: drag the background to pan (dragging a card re-assigns it). Touch: one finger pans anywhere, two fingers pinch-zoom.
+let pan = null, pinch = null, suppressClick = false;
+const touches = new Map();
+svg.addEventListener('pointerdown', e => {
+  const onNode = !!e.target.closest('.node');
+  if (e.pointerType === 'touch') {
+    touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (touches.size === 2) {
+      const [a, b] = [...touches.values()], r = svg.getBoundingClientRect();
+      pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, k: view.k, vx: view.x, vy: view.y, mx: (a.x + b.x) / 2 - r.left, my: (a.y + b.y) / 2 - r.top };
+      pan = null; return;
+    }
+  } else if (onNode) return;
+  pan = { sx: e.clientX, sy: e.clientY, vx: view.x, vy: view.y, moved: false, onNode, slop: e.pointerType === 'touch' ? 8 : 3 };
+  svg.classList.add('panning');
+});
+window.addEventListener('pointermove', e => {
+  if (touches.has(e.pointerId)) touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinch && touches.size >= 2) {
+    const [a, b] = [...touches.values()], r = svg.getBoundingClientRect();
+    const k = Math.min(3, Math.max(0.1, pinch.k * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d));
+    const mx = (a.x + b.x) / 2 - r.left, my = (a.y + b.y) / 2 - r.top;
+    view.k = k; view.x = mx - (pinch.mx - pinch.vx) * k / pinch.k; view.y = my - (pinch.my - pinch.vy) * k / pinch.k;
+    applyView(); suppressClick = true; return;
+  }
+  if (!pan) return;
+  const dx = e.clientX - pan.sx, dy = e.clientY - pan.sy;
+  if (!pan.moved && Math.abs(dx) + Math.abs(dy) > pan.slop) pan.moved = true;
+  if (pan.moved) { view.x = pan.vx + dx; view.y = pan.vy + dy; applyView(); }
+});
+function endPointer(e) {
+  touches.delete(e.pointerId);
+  if (pinch) { if (touches.size < 2) pinch = null; pan = null; svg.classList.remove('panning'); return; }
+  if (!pan) return;
+  if (pan.moved) suppressClick = true;
+  else if (!pan.onNode && (selected || document.body.classList.contains('sheet-open'))) { selected = null; closeSheet(); renderPanel(); render(); }
+  pan = null; svg.classList.remove('panning');
+}
+window.addEventListener('pointerup', endPointer);
+window.addEventListener('pointercancel', endPointer);
+function zoomAt(f, cx, cy) {
+  const k = Math.min(3, Math.max(0.1, view.k * f)); f = k / view.k;
+  view.x = cx - (cx - view.x) * f; view.y = cy - (cy - view.y) * f; view.k = k; applyView();
+}
+svg.addEventListener('wheel', e => {
+  e.preventDefault();
+  const r = svg.getBoundingClientRect();
+  zoomAt(Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top);
+}, { passive: false });
+const zc = f => { const r = svg.getBoundingClientRect(); zoomAt(f, r.width / 2, r.height / 2); };
+$('#zIn').onclick = () => zc(1.25); $('#zOut').onclick = () => zc(0.8);
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if ($('#viewer').classList.contains('open')) closeViewer();
+  else if ($('#tlOverlay').classList.contains('open')) closeTimeline();
+  else if ($('#impOverlay').classList.contains('open')) closeImport();
+  else if ($('#filterPanel').classList.contains('open')) $('#filterPanel').classList.remove('open');
+  else if (profileId) closeProfile();
+  else if (selected) { selected = null; renderPanel(); render(); }
+});
+
+// ---------- full profile window ----------
+let profileId = null;
+const modal = $('#modal'), mbox = $('#mbox');
+
+function openProfile(id) { profileId = id; renderProfile(); modal.classList.add('open'); modal.scrollTop = 0; }
+function closeProfile() { profileId = null; modal.classList.remove('open'); renderPanel(); render(); }
+
+// Other people who have a record in this section matching this entry (same phone, plate, VIN, address or case #)
+function alsoOn(p, sec, entry) {
+  if (!sec.match) return [];
+  const found = new Map();
+  for (const k of sec.match) {
+    const v = sec.norm(entry[k] || '');
+    if (v.length < sec.min) continue;
+    for (const q of state.people) {
+      if (q.id === p.id) continue;
+      if (q[sec.key].some(e => sec.match.some(k2 => sec.norm(e[k2] || '') === v))) found.set(q.id, q);
+    }
+  }
+  return [...found.values()];
+}
+function matchValue(sec, e) { if (!sec.match) return ''; const k = sec.match.find(k => (e[k] || '').trim()); return k ? e[k].trim() : ''; }
+function connectBtn(p, q, secKeys, note) {
+  return linkedTo(p.id, q.id) ? '<span class="linked">✓ on chart</span>'
+    : `<button class="lk" data-connect="${esc(q.id)}" data-ltype="${linkTypeFor(secKeys)}" data-note="${esc(note)}" title="Draw a connection line on the chart">🔗 Connect</button>`;
+}
+function alsoHtml(p, sec, entry) {
+  const qs = alsoOn(p, sec, entry);
+  const note = `Shared ${sec.one}: ${matchValue(sec, entry)}`;
+  return qs.length ? `⚠ Also on: ${qs.map(q => `<span class="chip" data-goprofile="${esc(q.id)}">${esc(q.name || '(unnamed)')}</span>${connectBtn(p, q, [sec.key], note)}`).join(' &nbsp;')}` : '';
+}
+function cautionEditor(p) {
+  return `<div class="safetyBox"><div class="cgrid">${CAUTION_FLAGS.map(f => `<label class="cb"><input type="checkbox" data-cflag="${esc(f)}" ${p.caution.includes(f) ? 'checked' : ''}>${esc(f)}</label>`).join('')}
+    ${p.caution.filter(f => !CAUTION_FLAGS.includes(f)).map(f => `<label class="cb"><input type="checkbox" data-cflag="${esc(f)}" checked>${esc(f)}</label>`).join('')}</div>
+    <div class="lbl">Caution notes</div><input data-cnote value="${esc(p.cautionNote)}" placeholder="e.g. carries a handgun in waistband"></div>`;
+}
+// returns 'flag' | 'note' | null
+function handleCaution(t, p) {
+  if (t.dataset.cflag !== undefined) {
+    const f = t.dataset.cflag;
+    p.caution = t.checked ? [...new Set([...p.caution, f])] : p.caution.filter(x => x !== f);
+    save(); render(); return 'flag';
+  }
+  if (t.hasAttribute && t.hasAttribute('data-cnote')) { p.cautionNote = t.value; save(); render(); return 'note'; }
+  return null;
+}
+panel.addEventListener('input', e => { const p = byId(selected); if (p) handleCaution(e.target, p); });
+function connect(p, qid, type, note) {
+  if (linkedTo(p.id, qid)) return;
+  state.links.push({ id: uid(), a: p.id, b: qid, type, note });
+  save(); render();
+}
+function fieldInput(sec, e, i, [k, label, opt]) {
+  const a = `data-s="${sec.key}" data-i="${i}" data-k="${k}"`;
+  if (Array.isArray(opt))
+    return `<select ${a}><option value=""></option>${opt.map(o => `<option ${o === e[k] ? 'selected' : ''}>${esc(o)}</option>`).join('')}${e[k] && !opt.includes(e[k]) ? `<option selected>${esc(e[k])}</option>` : ''}</select>`;
+  if (k === 'notes') return `<textarea ${a} rows="2">${esc(e[k])}</textarea>`;
+  return `<input ${a} type="${opt === 'date' ? 'date' : 'text'}" value="${esc(e[k])}">`;
+}
+
+function renderProfile() {
+  const p = byId(profileId);
+  if (!p) return closeProfile();
+  const st = modal.scrollTop;
+  const boss = p.parentId && byId(p.parentId);
+  const subs = members().filter(o => o.parentId === p.id).length;
+  // shared-record summary
+  const shared = new Map();
+  for (const sec of SECTIONS) for (const e of p[sec.key]) for (const q of alsoOn(p, sec, e)) {
+    if (!shared.has(q.id)) shared.set(q.id, { q, items: [], keys: new Set() });
+    const it = shared.get(q.id), v = matchValue(sec, e), label = `${sec.one} ${v}`;
+    if (!it.items.includes(label)) it.items.push(label);
+    it.keys.add(sec.key);
+  }
+  const sharedList = [...shared.values()].map(x => Object.assign(x, { note: 'Shared ' + x.items.join(', ') }));
+  const unlinked = sharedList.filter(x => !linkedTo(p.id, x.q.id));
+  mbox.innerHTML = `
+    <div class="mhead">
+      <div class="mtop">
+        <div class="mphoto" id="mPhoto" title="Click to ${p.photo ? 'change' : 'add'} photo">${p.photo ? `<img src="${esc(p.photo)}" alt="">` : esc(initials(p.name))}</div>
+        <div class="minfo">
+          <div class="mname">${esc(p.name || '(unnamed)')}</div>
+          ${p.alias ? `<div><i>aka "${esc(p.alias)}"</i></div>` : ''}
+          <div><span class="badge" style="background:${STATUSES[p.status]}">${esc(p.status)}</span>
+            ${p.role ? ' ' + esc(p.role) : ''}${p.crew ? ` · <b style="color:${crewColor(p.crew)}">${esc(p.crew)}</b>` : ''}</div>
+          ${Object.keys(p.mem).length > 1 || !inOrg(p) ? `<div style="font-size:13px">Organizations: ${orgsOf(p).map(o => `<span class="orgchip" data-switchorg="${esc(o.id)}" title="Show this organization's chart">${esc(o.name)}${p.mem[o.id].role ? ' · ' + esc(p.mem[o.id].role) : ''}</span>`).join('')}</div>` : ''}
+          <div class="muted">${[p.dob && 'DOB ' + esc(p.dob), p.location && esc(p.location), boss ? 'Reports to ' + esc(boss.name) : 'Top level', subs ? subs + ' subordinate' + (subs > 1 ? 's' : '') : ''].filter(Boolean).join(' · ')}</div>
+        </div>
+        <div class="mact"><button id="mTimeline">Timeline</button><button id="mPrint">Print profile</button><button class="primary" id="mClose">Close</button></div>
+      </div>
+      ${hasCaution(p) ? `<div class="cbanner">⚠ CAUTION: ${esc(p.caution.join(' · ') || 'see notes')}${p.cautionNote.trim() ? `<span class="cn">${esc(p.cautionNote)}</span>` : ''}</div>` : ''}
+      <div class="mnav"><button data-jump="safety">⚠ Officer safety</button>${SECTIONS.map(s => `<button data-jump="${s.key}">${esc(s.title)} (${p[s.key].length})</button>`).join('')}</div>
+    </div>
+    ${sharedList.length ? `<div class="shared"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px">
+        <b>Shared records: people with the same phone, vehicle, address, case or warrant</b>
+        ${unlinked.length > 1 ? `<button class="lk" data-connectall="1">🔗 Connect all ${unlinked.length}</button>` : ''}</div>
+      ${sharedList.map(({ q, items, keys, note }) => `<div class="srow"><span class="chip" data-goprofile="${esc(q.id)}">${esc(q.name || '(unnamed)')}</span>
+        <span class="sw2">${esc(items.join(' · '))}${inOrg(q) ? '' : ` <i class="muted">(in ${esc(orgsOf(q).map(o => o.name).join(', '))})</i>`}</span>${connectBtn(p, q, [...keys], note)}</div>`).join('')}</div>` : ''}
+    <div class="msec" id="sec-safety"><div class="msh"><h3>⚠ Officer safety</h3></div>${cautionEditor(p)}</div>
+    ${p.notes ? `<div class="msec"><div class="msh"><h3>General notes</h3></div><div style="white-space:pre-wrap;font-size:13px">${esc(p.notes)}</div></div>` : ''}
+    ${SECTIONS.map(sec => `
+      <div class="msec" id="sec-${sec.key}">
+        <div class="msh"><h3>${esc(sec.title)}<span class="cnt">${p[sec.key].length}</span></h3><button data-add="${sec.key}">+ Add ${esc(sec.one)}</button></div>
+        ${p[sec.key].length ? p[sec.key].map((e, i) => `
+          <div class="entry"${sec.attach ? ` data-drop="${sec.key}:${i}"` : ''}>
+            ${sec.fields.map(f => `<div class="${f[3] || ''}"><label>${esc(f[1])}</label>${fieldInput(sec, e, i, f)}</div>`).join('')}
+            ${sec.attach ? `<div class="full files"><label>Attachments (${e.files.length})</label><div class="flist">
+              ${e.files.map((f, j) => `<span class="file" data-open="${sec.key}:${i}:${j}" title="${esc(f.name)}">
+                <span class="fthumb${f.type === 'application/pdf' ? ' pdf' : ''}" ${f.type.startsWith('image/') ? `data-thumb="${esc(f.id)}"` : ''}>${f.type.startsWith('image/') ? '' : esc((f.name.split('.').pop() || 'FILE').slice(0, 4).toUpperCase())}</span>
+                <span class="fname">${esc(f.name)}</span><span class="fsize">${fmtSize(f.size)}</span>
+                <button class="frm" data-frm="${sec.key}:${i}:${j}" title="Remove attachment">✕</button></span>`).join('')}
+              <button data-attach="${sec.key}:${i}">📎 Attach files</button><span class="dropHint">or drag files here</span></div></div>` : ''}
+            <div class="full also" data-also="${sec.key}:${i}">${alsoHtml(p, sec, e)}</div>
+            <button class="rm danger" data-rm="${sec.key}:${i}" title="Delete this ${esc(sec.one)}">✕</button>
+          </div>`).join('') : `<div class="muted">No ${esc(sec.title.toLowerCase())} recorded.</div>`}
+      </div>`).join('')}
+    <div style="height:12px"></div>`;
+  modal.scrollTop = st;
+  loadThumbs();
+}
+
+mbox.addEventListener('input', e => {
+  const t = e.target, p = byId(profileId);
+  if (!p) return;
+  const c = handleCaution(t, p);
+  if (c === 'flag') return renderProfile();
+  if (c === 'note') { const b = mbox.querySelector('.cbanner'); if (!!b !== hasCaution(p)) { renderProfile(); const ci = mbox.querySelector('[data-cnote]'); ci.focus(); ci.setSelectionRange(ci.value.length, ci.value.length); } else if (b) b.innerHTML = `⚠ CAUTION: ${esc(p.caution.join(' · ') || 'see notes')}${p.cautionNote.trim() ? `<span class="cn">${esc(p.cautionNote)}</span>` : ''}`; return; }
+  if (!t.dataset.s) return;
+  const sec = SECTIONS.find(s => s.key === t.dataset.s), entry = p[sec.key][+t.dataset.i];
+  entry[t.dataset.k] = t.value; save();
+  const also = mbox.querySelector(`[data-also="${sec.key}:${t.dataset.i}"]`);
+  if (also) also.innerHTML = alsoHtml(p, sec, entry);
+});
+mbox.addEventListener('click', e => {
+  const t = e.target.closest('button, .chip, .orgchip, #mPhoto, [data-open]'), p = byId(profileId);
+  if (!t || !p) return;
+  if (t.dataset.switchorg) return switchOrg(t.dataset.switchorg, p.id);
+  if (t.id === 'mClose') return closeProfile();
+  if (t.id === 'mPhoto') return $('#photoFile').click();
+  if (t.id === 'mPrint') return printProfile(p);
+  if (t.id === 'mTimeline') return openTimeline(p.id);
+  if (t.dataset.connect) { connect(p, t.dataset.connect, t.dataset.ltype, t.dataset.note); return renderProfile(); }
+  if (t.dataset.connectall) {
+    const rows = mbox.querySelectorAll('.srow [data-connect]');
+    rows.forEach(b => connect(p, b.dataset.connect, b.dataset.ltype, b.dataset.note));
+    return renderProfile();
+  }
+  if (t.dataset.goprofile) { selected = t.dataset.goprofile; return openProfile(t.dataset.goprofile); }
+  if (t.dataset.jump) return $('#sec-' + t.dataset.jump).scrollIntoView({ behavior: 'smooth' });
+  if (t.dataset.add) {
+    const sec = SECTIONS.find(s => s.key === t.dataset.add);
+    p[sec.key].push(blankEntry(sec));
+    save(); renderProfile();
+    const last = [...mbox.querySelectorAll(`[data-s="${sec.key}"][data-i="${p[sec.key].length - 1}"]`)][0];
+    if (last) { last.scrollIntoView({ block: 'center' }); last.focus(); }
+    return;
+  }
+  if (t.dataset.rm) {
+    const [k, i] = t.dataset.rm.split(':'), sec = SECTIONS.find(s => s.key === k);
+    if (!confirm(`Delete this ${sec.one}?`)) return;
+    deleteFiles(entryFileIds(p[k][+i]));
+    p[k].splice(+i, 1); save(); renderProfile();
+    return;
+  }
+  if (t.dataset.attach) { attachTarget = t.dataset.attach; return $('#attachFile').click(); }
+  if (t.dataset.frm) {
+    const [k, i, j] = t.dataset.frm.split(':'), entry = p[k][+i], f = entry.files[+j];
+    if (!confirm(`Remove attachment "${f.name}"?`)) return;
+    fileDB.del(f.id).catch(() => {}); entry.files.splice(+j, 1); save(); renderProfile();
+    return;
+  }
+  if (t.dataset.open) { const [k, i, j] = t.dataset.open.split(':'); return openFile(p[k][+i].files[+j]); }
+});
+
+// ---------- attachments ----------
+let attachTarget = null;
+const thumbURLs = [];
+async function addFiles(target, fileList) {
+  const p = byId(profileId); if (!p || !target) return;
+  const [k, i] = target.split(':'), entry = p[k][+i];
+  if (!entry) return;
+  for (const f of fileList) {
+    if (f.size > 200 * 1048576 && !confirm(`"${f.name}" is ${fmtSize(f.size)}. Very large files make saved chart files large too. Attach anyway?`)) continue;
+    const id = uid();
+    try { await fileStore.put({ id, name: f.name, type: f.type, size: f.size, blob: f, added: Date.now() }); }
+    catch (err) { alert(`Could not store "${f.name}": ${err.message}`); continue; }
+    entry.files.push({ id, name: f.name, type: f.type, size: f.size, added: Date.now() });
+  }
+  save(); renderProfile();
+}
+$('#attachFile').addEventListener('change', e => { const files = [...e.target.files]; e.target.value = ''; addFiles(attachTarget, files); });
+mbox.addEventListener('dragover', e => {
+  const d = e.target.closest('[data-drop]'); if (!d || !e.dataTransfer.types.includes('Files')) return;
+  e.preventDefault(); mbox.querySelectorAll('.dragover').forEach(x => x !== d && x.classList.remove('dragover')); d.classList.add('dragover');
+});
+mbox.addEventListener('dragleave', e => { const d = e.target.closest('[data-drop]'); if (d && !d.contains(e.relatedTarget)) d.classList.remove('dragover'); });
+mbox.addEventListener('drop', e => {
+  const d = e.target.closest('[data-drop]'); if (!d) return;
+  e.preventDefault(); d.classList.remove('dragover'); addFiles(d.dataset.drop, [...e.dataTransfer.files]);
+});
+async function loadThumbs() {
+  thumbURLs.splice(0).forEach(u => URL.revokeObjectURL(u));
+  for (const el of mbox.querySelectorAll('[data-thumb]')) {
+    const rec = await fileStore.get(el.dataset.thumb).catch(() => null);
+    if (!rec) { el.textContent = '?'; continue; }
+    const u = URL.createObjectURL(rec.blob); thumbURLs.push(u); el.style.backgroundImage = `url("${u}")`;
+  }
+}
+let viewerURL = null, viewerName = '';
+async function openFile(meta) {
+  const rec = await fileStore.get(meta.id).catch(() => null);
+  if (!rec) return alert(`"${meta.name}" is missing from this browser. It may have been saved on another computer; open the chart's saved file there and use "Save file" to include it.`);
+  if (viewerURL) URL.revokeObjectURL(viewerURL);
+  viewerURL = URL.createObjectURL(rec.blob); viewerName = rec.name;
+  const type = rec.blob.type || rec.type || '';
+  const body = $('#vBody'); body.innerHTML = '';
+  if (type.startsWith('image/')) { const img = document.createElement('img'); img.src = viewerURL; body.appendChild(img); }
+  else if (type === 'application/pdf') { const fr = document.createElement('iframe'); fr.src = viewerURL; body.appendChild(fr); }
+  else if (type === 'text/plain') { const fr = document.createElement('iframe'); fr.setAttribute('sandbox', ''); fr.src = viewerURL; body.appendChild(fr); }
+  else { download(rec.name, rec.blob); return; }
+  $('#vName').textContent = `${rec.name} · ${fmtSize(rec.size)}`;
+  $('#viewer').classList.add('open');
+}
+function closeViewer() { $('#viewer').classList.remove('open'); $('#vBody').innerHTML = ''; if (viewerURL) { URL.revokeObjectURL(viewerURL); viewerURL = null; } }
+$('#vClose').onclick = closeViewer;
+$('#vDownload').onclick = () => { if (viewerURL) { const a = document.createElement('a'); a.href = viewerURL; a.download = viewerName; document.body.appendChild(a); a.click(); a.remove(); } };
+modal.addEventListener('pointerdown', e => { if (e.target === modal) closeProfile(); });
+
+function printProfile(p) {
+  const boss = p.parentId && byId(p.parentId);
+  $('#printView').innerHTML = `
+    ${p.photo ? `<img class="pimg" src="${esc(p.photo)}" alt="">` : ''}
+    <div style="font-size:11px;color:#555">${esc(orgName())} · printed ${esc(new Date().toLocaleString())}</div>
+    <h1>${esc(p.name || '(unnamed)')}${p.alias ? ` <i style="font-weight:normal">aka "${esc(p.alias)}"</i>` : ''}</h1>
+    ${hasCaution(p) ? `<div style="border:2px solid #000;padding:5px 8px;margin:6px 0;font-weight:700">⚠ CAUTION: ${esc(cautionText(p))}</div>` : ''}
+    <div><b>Status:</b> ${esc(p.status)} · <b>Role:</b> ${esc(p.role || '—')} · <b>Crew:</b> ${esc(p.crew || '—')}</div>
+    <div><b>DOB:</b> ${esc(p.dob || '—')} · <b>Location:</b> ${esc(p.location || '—')} · <b>Reports to:</b> ${esc(boss ? boss.name : '—')}</div>
+    ${p.notes ? `<h2>General notes</h2><div style="white-space:pre-wrap">${esc(p.notes)}</div>` : ''}
+    ${SECTIONS.filter(s => p[s.key].length).map(s => `
+      <h2>${esc(s.title)} (${p[s.key].length})</h2>
+      <table><tr>${s.fields.map(f => `<th>${esc(f[1])}</th>`).join('')}${s.match ? '<th>Also on</th>' : ''}${s.attach ? '<th>Attachments</th>' : ''}</tr>
+      ${p[s.key].map(e => `<tr>${s.fields.map(([k]) => `<td>${esc(e[k] || '')}</td>`).join('')}${s.match ? `<td>${esc(alsoOn(p, s, e).map(q => q.name).join(', '))}</td>` : ''}${s.attach ? `<td>${esc(e.files.map(f => f.name).join(', '))}</td>` : ''}</tr>`).join('')}
+      </table>`).join('')}`;
+  window.print();
+}
+
+// ---------- filter panel ----------
+const fp = $('#filterPanel');
+function renderFilterPanel() {
+  const crews = [...new Set(members().map(p => p.crew || '(no crew)'))].sort();
+  const cb = (attr, val, on, label) => `<label><input type="checkbox" ${attr}="${esc(val)}" ${on ? 'checked' : ''}>${label}</label>`;
+  fp.innerHTML = `<div class="fhead"><b>Filter people</b><button id="fClear">Clear</button><button id="fClose" title="Close">✕</button></div>
+    <div class="fsec">Alerts</div>
+    ${cb('data-fflag', 'warrant', filters.flags.has('warrant'), '<span style="color:#c0392b;font-weight:600">Has an active warrant</span>')}
+    ${cb('data-fflag', 'case', filters.flags.has('case'), '<span style="color:#2c6fbb;font-weight:600">Has an open / pending case</span>')}
+    ${cb('data-fflag', 'caution', filters.flags.has('caution'), '<span style="color:#a37700;font-weight:600">⚠ Has a caution flag</span>')}
+    <div class="fsec">Status</div>
+    ${Object.keys(STATUSES).map(st => cb('data-fstatus', st, filters.statuses.has(st), `<span class="sw" style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${STATUSES[st]}"></span>${st}`)).join('')}
+    <div class="fsec">Crew / cell</div>
+    ${crews.map(c => cb('data-fcrew', c, filters.crews.has(c), `<span style="color:${c === '(no crew)' ? '#6b7786' : crewColor(c)};font-weight:600">${esc(c)}</span>`)).join('')}
+    <div class="fsec">People who don't match</div>
+    <label><input type="radio" name="fmode" value="dim" ${!filters.hide ? 'checked' : ''}>Fade them out</label>
+    <label><input type="radio" name="fmode" value="hide" ${filters.hide ? 'checked' : ''}>Hide them (chart shows only matches)</label>
+    <div class="muted" style="font-size:12px;margin-top:8px">Within a group (Status, Crew), any checked item matches. Across groups, all must match. Export image saves what you see.</div>`;
+}
+fp.addEventListener('change', e => {
+  const t = e.target, tog = (set, v) => t.checked ? set.add(v) : set.delete(v);
+  if (t.dataset.fflag) tog(filters.flags, t.dataset.fflag);
+  else if (t.dataset.fstatus) tog(filters.statuses, t.dataset.fstatus);
+  else if (t.dataset.fcrew) tog(filters.crews, t.dataset.fcrew);
+  else if (t.name === 'fmode') filters.hide = t.value === 'hide';
+  render(); if (filters.hide) fit();
+});
+fp.addEventListener('click', e => {
+  if (e.target.id === 'fClose') fp.classList.remove('open');
+  if (e.target.id === 'fClear') clearFilters(false);
+});
+function clearFilters(alsoSearch) {
+  filters.statuses.clear(); filters.crews.clear(); filters.flags.clear();
+  if (alsoSearch) { query = ''; $('#search').value = ''; }
+  renderFilterPanel(); render(); if (filters.hide) fit();
+}
+$('#btnFilter').onclick = () => { renderFilterPanel(); fp.classList.toggle('open'); };
+$('#filterClear').onclick = () => clearFilters(true);
+function updateFilterUI() {
+  const n = filterCount();
+  $('#btnFilter').textContent = n ? `Filter (${n})` : 'Filter';
+  $('#btnFilter').classList.toggle('on', n > 0);
+  const bar = $('#filterBar');
+  if (filtering()) {
+    $('#filterMsg').textContent = `Showing ${members().filter(passes).length} of ${members().length} people`;
+    bar.classList.add('show');
+  } else bar.classList.remove('show');
+}
+
+// ---------- drag a card onto another person to change who they report to ----------
+let drag = null;
+const nodeRect = id => vp.querySelector(`.node[data-id="${CSS.escape(id)}"] > rect`);
+svg.addEventListener('pointerdown', e => {
+  suppressClick = false;
+  const g = e.target.closest('.node[data-id]');
+  if (!g || e.target.closest('[data-toggle]') || e.button !== 0 || e.pointerType === 'touch') return;
+  drag = { id: g.dataset.id, g, sx: e.clientX, sy: e.clientY, moving: false, target: null };
+});
+window.addEventListener('pointermove', e => {
+  if (!drag) return;
+  if (!drag.moving) {
+    if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 6) return;
+    drag.moving = true;
+    drag.invalid = descendants(drag.id); drag.invalid.add(drag.id);
+    drag.g.parentNode.appendChild(drag.g);
+    drag.g.setAttribute('opacity', 0.85);
+    svg.classList.add('dragging');
+  }
+  const c = lastPos[drag.id], dx = (e.clientX - drag.sx) / view.k, dy = (e.clientY - drag.sy) / view.k;
+  drag.g.setAttribute('transform', `translate(${c.x - W / 2 + dx},${c.y - H / 2 + dy})`);
+  const r = svg.getBoundingClientRect();
+  const px = (e.clientX - r.left - view.x) / view.k, py = (e.clientY - r.top - view.y) / view.k;
+  let t = null;
+  for (const [id, q] of Object.entries(lastPos))
+    if (!drag.invalid.has(id) && Math.abs(px - q.x) < W / 2 && Math.abs(py - q.y) < H / 2) { t = id; break; }
+  if (t !== drag.target) {
+    if (drag.target) { const o = nodeRect(drag.target); if (o) { o.setAttribute('stroke', drag.oldStroke); o.setAttribute('stroke-width', drag.oldW); } }
+    drag.target = t;
+    if (t) { const n = nodeRect(t); drag.oldStroke = n.getAttribute('stroke'); drag.oldW = n.getAttribute('stroke-width'); n.setAttribute('stroke', '#16a34a'); n.setAttribute('stroke-width', 4); }
+  }
+});
+window.addEventListener('pointerup', () => {
+  if (!drag) return;
+  const d = drag; drag = null;
+  if (!d.moving) return;
+  suppressClick = true;
+  svg.classList.remove('dragging');
+  const p = byId(d.id);
+  if (d.target && d.target !== p.parentId) {
+    const old = p.parentId, boss = byId(d.target);
+    p.parentId = d.target; collapsed.delete(d.target);
+    save(); render(); renderPanel();
+    toast(`${p.name || 'Person'} now reports to ${boss.name || '(unnamed)'}`, () => { p.parentId = old; save(); render(); renderPanel(); });
+  } else render();
+});
+svg.addEventListener('click', e => { if (suppressClick) { e.stopPropagation(); e.preventDefault(); suppressClick = false; } }, true);
+
+let toastTimer = null;
+function toast(msg, undo, ms = 7000) {
+  $('#toastMsg').textContent = msg;
+  const b = $('#toastUndo'); b.style.display = undo ? '' : 'none';
+  b.onclick = () => { $('#toast').classList.remove('show'); undo && undo(); };
+  $('#toast').classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').classList.remove('show'), ms);
+}
+
+// ---------- timeline ----------
+const TL_TYPES = { warrants: ['WARRANT', '#c0392b', 'Warrants'], cases: ['CASE', '#2c6fbb', 'Cases'], history: ['ARREST / CHARGE', '#3d4248', 'Criminal history'] };
+const tl = { person: '', types: new Set(Object.keys(TL_TYPES)), q: '', asc: false };
+function fmtDate(d) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || '');
+  return m ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : (d || 'No date');
+}
+function timelineEvents() {
+  const merged = new Map(), list = [];
+  const norm = v => (v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const add = (type, date, title, desc, sub, key, p) => {
+    if (key && merged.has(key)) { const ev = merged.get(key); if (!ev.people.includes(p)) ev.people.push(p); return; }
+    const ev = { type, date: date || '', title, desc: desc || '', sub, people: [p] };
+    list.push(ev); if (key) merged.set(key, ev);
+  };
+  for (const p of state.people) {
+    if (tl.person === '' ? !inOrg(p) : tl.person !== '*' && p.id !== tl.person) continue;
+    for (const e of p.warrants) add('warrants', e.issued, `${e.kind ? e.kind + ' warrant' : 'Warrant'} ${e.number}`.trim(), e.charge,
+      [e.status, e.court].filter(Boolean).join(' · '), e.number ? 'w|' + norm(e.number) : null, p);
+    for (const e of p.cases) add('cases', e.date, `Case ${e.caseNo || '(no number)'}`, e.type,
+      [e.status, e.agency, e.officer && 'Case agent: ' + e.officer].filter(Boolean).join(' · '), e.caseNo ? 'c|' + norm(e.caseNo) : null, p);
+    for (const e of p.history) add('history', e.date, e.charge || 'Charge', '',
+      [e.disposition, e.sentence, e.agency, e.docket && 'Docket ' + e.docket].filter(Boolean).join(' · '), null, p);
+  }
+  const q = tl.q.toLowerCase();
+  return list.filter(ev => tl.types.has(ev.type))
+    .filter(ev => !q || [ev.title, ev.desc, ev.sub, ...ev.people.map(p => p.name)].join(' ').toLowerCase().includes(q))
+    .sort((a, b) => (!a.date) - (!b.date) || (tl.asc ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date)));
+}
+function openTimeline(personId) {
+  tl.person = personId || ''; tl.q = '';
+  const box = $('#tlBox');
+  box.innerHTML = `<div class="tlhead"><div class="tlrow"><h2>Timeline</h2><button id="tlPrint">Print</button><button class="primary" id="tlClose">Close</button></div>
+    <div class="tlrow" style="margin-top:8px">
+      <select id="tlPerson"><option value="">Everyone in ${esc(orgName())}</option>${state.orgs.length > 1 ? `<option value="*" ${tl.person === '*' ? 'selected' : ''}>Everyone in all organizations</option>` : ''}${members().sort((a, b) => a.name.localeCompare(b.name)).map(p => `<option value="${esc(p.id)}" ${p.id === tl.person ? 'selected' : ''}>${esc(p.name || '(unnamed)')}</option>`).join('')}</select>
+      ${Object.entries(TL_TYPES).map(([k, [, c, label]]) => `<label><input type="checkbox" data-tltype="${k}" ${tl.types.has(k) ? 'checked' : ''}><span style="color:${c};font-weight:600">${label}</span></label>`).join('')}
+      <input type="search" id="tlQ" placeholder="Filter events…" style="flex:1;min-width:140px">
+      <button id="tlOrder">${tl.asc ? 'Oldest first' : 'Newest first'}</button>
+    </div></div><div id="tlBody"></div>`;
+  renderTimelineBody();
+  $('#tlOverlay').classList.add('open'); $('#tlOverlay').scrollTop = 0;
+}
+function renderTimelineBody() {
+  const evs = timelineEvents();
+  let year = null, html = `<div class="muted" style="margin-top:8px">${evs.length} event${evs.length === 1 ? '' : 's'}</div>`;
+  for (const ev of evs) {
+    const y = ev.date ? ev.date.slice(0, 4) : 'Undated';
+    if (y !== year) { year = y; html += `<div class="tlyear">${esc(y)}</div>`; }
+    const [label, color] = TL_TYPES[ev.type];
+    html += `<div class="ev"><div class="evdate">${esc(ev.date ? fmtDate(ev.date) : '')}</div><div class="evline"><span style="background:${color}"></span></div>
+      <div class="evmain"><span class="evtype" style="background:${color}">${label}</span><b>${esc(ev.title)}</b>${ev.desc ? ' · ' + esc(ev.desc) : ''}
+      ${ev.sub ? `<div class="evsub">${esc(ev.sub)}</div>` : ''}
+      <div>${ev.people.map(p => `<span class="chip" data-tlgo="${esc(p.id)}">${hasCaution(p) ? '⚠ ' : ''}${esc(p.name || '(unnamed)')}</span>`).join('')}</div></div></div>`;
+  }
+  if (!evs.length) html += '<div class="muted" style="padding:20px 0">No dated records match. Add warrants, cases or criminal history in a person\'s profile to see them here.</div>';
+  $('#tlBody').innerHTML = html;
+}
+function closeTimeline() { $('#tlOverlay').classList.remove('open'); }
+$('#btnTimeline').onclick = () => openTimeline('');
+$('#tlBox').addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'tlPerson') tl.person = t.value;
+  if (t.dataset.tltype) t.checked ? tl.types.add(t.dataset.tltype) : tl.types.delete(t.dataset.tltype);
+  renderTimelineBody();
+});
+$('#tlBox').addEventListener('input', e => { if (e.target.id === 'tlQ') { tl.q = e.target.value.trim(); renderTimelineBody(); } });
+$('#tlBox').addEventListener('click', e => {
+  const t = e.target;
+  if (t.id === 'tlClose') return closeTimeline();
+  if (t.id === 'tlOrder') { tl.asc = !tl.asc; t.textContent = tl.asc ? 'Oldest first' : 'Newest first'; return renderTimelineBody(); }
+  if (t.id === 'tlPrint') return printTimeline();
+  const c = t.closest('[data-tlgo]');
+  if (c) { closeTimeline(); selected = c.dataset.tlgo; renderPanel(); render(); openProfile(c.dataset.tlgo); }
+});
+$('#tlOverlay').addEventListener('pointerdown', e => { if (e.target.id === 'tlOverlay') closeTimeline(); });
+function printTimeline() {
+  const who = tl.person === '*' ? 'All organizations' : tl.person ? byId(tl.person).name : orgName();
+  $('#printView').innerHTML = `<div style="font-size:11px;color:#555">${esc(orgName())} · printed ${esc(new Date().toLocaleString())}</div>
+    <h1>Timeline: ${esc(who)}</h1>
+    <table><tr><th>Date</th><th>Type</th><th>Event</th><th>Details</th><th>People</th></tr>
+    ${timelineEvents().map(ev => `<tr><td>${esc(ev.date ? fmtDate(ev.date) : 'No date')}</td><td>${TL_TYPES[ev.type][0]}</td><td>${esc(ev.title)}${ev.desc ? '<br>' + esc(ev.desc) : ''}</td><td>${esc(ev.sub)}</td><td>${esc(ev.people.map(p => p.name).join(', '))}</td></tr>`).join('')}
+    </table>`;
+  window.print();
+}
+
+$('#backupNow').onclick = () => $('#btnExport').click();
+$('#backupLater').onclick = () => { meta.snoozeUntil = Date.now() + 24 * 3600000; saveMeta(); checkBackup(); };
+setInterval(checkBackup, 5 * 60000);
+
+// ---------- spreadsheet import ----------
+// CSV: delimiter auto-detected (comma, semicolon, tab); handles quotes, BOM and Windows-1252 files.
+function parseCSV(text) {
+  text = text.replace(/^﻿/, '');
+  const first = text.split(/\r?\n/, 1)[0] || '';
+  const delim = [',', ';', '\t'].map(d => [d, first.split(d).length]).sort((a, b) => b[1] - a[1])[0][0];
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; }
+      else cur += c;
+    } else if (c === '"' && cur === '') q = true;
+    else if (c === delim) { row.push(cur); cur = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(cur); rows.push(row); row = []; cur = '';
+    } else cur += c;
+  }
+  if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+  return rows;
+}
+// XLSX: a zip of XML files. Read with the browser's built-in decompression; no outside libraries.
+async function readXLSX(buf) {
+  const u8 = new Uint8Array(buf), dv = new DataView(buf);
+  let eocd = -1;
+  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 70000); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error('This is not a valid .xlsx file.');
+  const files = {}, td = new TextDecoder();
+  let p = dv.getUint32(eocd + 16, true);
+  for (let n = dv.getUint16(eocd + 10, true); n > 0; n--) {
+    if (dv.getUint32(p, true) !== 0x02014b50) break;
+    const method = dv.getUint16(p + 10, true), size = dv.getUint32(p + 20, true);
+    const nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
+    const name = td.decode(u8.subarray(p + 46, p + 46 + nl));
+    files[name] = { method, size, lo };
+    p += 46 + nl + xl + cl;
+  }
+  const read = async name => {
+    const f = files[name] || files[name.replace(/^\//, '')]; if (!f) return null;
+    const start = f.lo + 30 + dv.getUint16(f.lo + 26, true) + dv.getUint16(f.lo + 28, true), data = u8.subarray(start, start + f.size);
+    if (f.method === 0) return td.decode(data);
+    if (f.method !== 8) throw new Error('Unsupported compression in .xlsx file.');
+    return new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+  };
+  const xml = t => new DOMParser().parseFromString(t, 'application/xml');
+  const tags = (d, n) => [...d.getElementsByTagNameNS('*', n)];
+  const ss = await read('xl/sharedStrings.xml');
+  const shared = ss ? tags(xml(ss), 'si').map(si => tags(si, 't').map(t => t.textContent).join('')) : [];
+  const wb = xml(await read('xl/workbook.xml'));
+  const rels = Object.fromEntries(tags(xml(await read('xl/_rels/workbook.xml.rels') || '<x/>'), 'Relationship').map(r => [r.getAttribute('Id'), r.getAttribute('Target')]));
+  const sheets = [];
+  for (const sh of tags(wb, 'sheet')) {
+    const rid = sh.getAttribute('r:id') || sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+    let target = rels[rid]; if (!target) continue;
+    target = target.startsWith('/') ? target.slice(1) : 'xl/' + target.replace(/^\.\//, '');
+    const doc = await read(target); if (!doc) continue;
+    const rows = [];
+    for (const r of tags(xml(doc), 'row')) {
+      const ri = (+r.getAttribute('r') || rows.length + 1) - 1, row = [];
+      for (const c of tags(r, 'c')) {
+        const ref = c.getAttribute('r') || '', letters = (ref.match(/^[A-Z]+/) || [''])[0];
+        const ci = letters ? [...letters].reduce((a, ch) => a * 26 + ch.charCodeAt(0) - 64, 0) - 1 : row.length;
+        const t = c.getAttribute('t'), v = (tags(c, 'v')[0] || {}).textContent || '';
+        row[ci] = t === 's' ? (shared[+v] || '') : t === 'inlineStr' ? tags(c, 't').map(x => x.textContent).join('') : t === 'b' ? (v === '1' ? 'TRUE' : 'FALSE') : v;
+      }
+      rows[ri] = Array.from(row, x => x == null ? '' : x);
+    }
+    sheets.push({ name: sh.getAttribute('name') || 'Sheet', rows: Array.from(rows, r => r || []) });
+  }
+  if (!sheets.length) throw new Error('No worksheets found in this file.');
+  return sheets;
+}
+
+const IMP_FIELDS = [
+  ['Person', [['name', 'Full name'], ['first', 'First name'], ['last', 'Last name'], ['alias', 'Alias / moniker'], ['role', 'Role / position'], ['crew', 'Crew / cell'], ['status', 'Status'], ['dob', 'Date of birth'], ['location', 'Location / territory'], ['boss', 'Reports to (boss\'s name)'], ['caution', 'Caution notes'], ['notes', 'Notes']]],
+  ['Contact', [['phone', 'Phone number'], ['address', 'Address']]],
+  ['Vehicle', [['plate', 'Plate'], ['pstate', 'Plate state'], ['vyear', 'Vehicle year'], ['vmake', 'Vehicle make'], ['vmodel', 'Vehicle model'], ['vcolor', 'Vehicle color'], ['vin', 'VIN']]],
+  ['Case', [['caseNo', 'Case / report #'], ['caseType', 'Case offense'], ['caseDate', 'Case date'], ['caseStatus', 'Case status'], ['caseAgency', 'Case agency']]],
+  ['Warrant', [['wNo', 'Warrant #'], ['wCharge', 'Warrant charge'], ['wStatus', 'Warrant status'], ['wDate', 'Warrant date issued']]],
+];
+const IMP_MULTI = new Set(['phone', 'address', 'notes']);   // these may be mapped from several columns
+// header guesses: most specific first
+const IMP_GUESS = [
+  [/warrant.*(charge|offen)/, 'wCharge'], [/warrant.*status/, 'wStatus'], [/warrant.*(date|issued)/, 'wDate'], [/warrant/, 'wNo'],
+  [/case.*status/, 'caseStatus'], [/(case|report|incident).*date/, 'caseDate'], [/agency/, 'caseAgency'], [/offen[cs]e|crime|charge|case type/, 'caseType'],
+  [/case|report.?(#|no|num)|incident|rpt/, 'caseNo'],
+  [/(plate|tag).*state/, 'pstate'], [/plate|^tag|licen[cs]e/, 'plate'], [/\bvin\b/, 'vin'], [/veh.*year|model year/, 'vyear'], [/make/, 'vmake'], [/model/, 'vmodel'], [/colou?r/, 'vcolor'],
+  [/alias|\baka\b|moniker|nick|street name/, 'alias'], [/first|given|fname/, 'first'], [/last|surname|family name|lname/, 'last'],
+  [/phone|mobile|\btel|cell.?(#|no|num)/, 'phone'], [/address|residence|street|addr/, 'address'],
+  [/caution|officer safety|danger/, 'caution'], [/reports?\s*to|boss|supervisor|superior|works for|leader/, 'boss'],
+  [/dob|birth/, 'dob'], [/^status$|custody|person status/, 'status'], [/role|position|title|rank/, 'role'], [/crew|cell|clique|faction|gang|group/, 'crew'],
+  [/location|territory|area|city|zone|turf/, 'location'], [/note|comment|remark/, 'notes'], [/name|subject|suspect|person/, 'name'],
+];
+let imp = null;
+
+function normDate(v) {
+  v = String(v || '').trim(); if (!v) return '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+  if (/^\d{4,5}(\.\d+)?$/.test(v) && +v > 1000 && +v < 80000) return new Date(Date.UTC(1899, 11, 30) + Math.floor(+v) * 86400000).toISOString().slice(0, 10);
+  let m = /^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2}|\d{4})$/.exec(v);      // US style M/D/Y
+  if (m) { let y = +m[3]; if (y < 100) y += y > (new Date().getFullYear() % 100) ? 1900 : 2000; if (+m[1] <= 12 && +m[2] <= 31) return `${y}-${String(m[1]).padStart(2, '0')}-${String(m[2]).padStart(2, '0')}`; }
+  m = /^(\d{4})[\/.](\d{1,2})[\/.](\d{1,2})$/.exec(v);
+  if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+  return v;
+}
+function normStatus(v) {
+  const t = (v || '').toLowerCase();
+  if (!t) return '';
+  const exact = Object.keys(STATUSES).find(k => k.toLowerCase() === t); if (exact) return exact;
+  if (/custody|jail|prison|incarc|inmate|doc\b/.test(t)) return 'Incarcerated';
+  if (/arrest/.test(t)) return 'Arrested';
+  if (/wanted|warrant|fugitive|at large/.test(t)) return 'Wanted';
+  if (/dead|deceas/.test(t)) return 'Deceased';
+  if (/active|free|street/.test(t)) return 'Active';
+  return 'Unknown';
+}
+const pickOption = (opts, v) => opts.find(o => o.toLowerCase() === (v || '').toLowerCase()) || v;
+const nameKey = n => (n || '').toLowerCase().replace(/[^a-z0-9\s,]/g, '').split(/[\s,]+/).filter(Boolean).sort().join(' ');
+const lastTok = n => { n = (n || '').trim(); if (n.includes(',')) return n.split(',')[0].trim().toLowerCase(); const t = n.toLowerCase().split(/\s+/); return t[t.length - 1] || ''; };
+function displayName(n) { n = (n || '').trim(); const m = /^([^,]+),\s*(.+)$/.exec(n); return m ? `${m[2]} ${m[1]}` : n; }   // "Doe, John" -> "John Doe"
+
+function openImport() { imp = null; renderImport(); $('#impOverlay').classList.add('open'); }
+function closeImport() { $('#impOverlay').classList.remove('open'); imp = null; }
+$('#btnImportSheet').onclick = openImport;
+
+async function loadSheetFile(f) {
+  try {
+    let sheets;
+    if (/\.xlsx$/i.test(f.name)) sheets = await readXLSX(await f.arrayBuffer());
+    else if (/\.xls$/i.test(f.name)) throw new Error('Old .xls files cannot be read. In Excel, use File > Save As and choose "Excel Workbook (.xlsx)" or "CSV".');
+    else {
+      const buf = await f.arrayBuffer();
+      let text = new TextDecoder('utf-8').decode(buf);
+      if (text.includes('�')) text = new TextDecoder('windows-1252').decode(buf);
+      sheets = [{ name: f.name, rows: parseCSV(text) }];
+    }
+    imp = { fileName: f.name, sheets, sheet: 0, header: true, map: [], actions: {} };
+    setupSheet();
+    renderImport();
+  } catch (e) { alert('Could not read that file: ' + e.message); }
+}
+function setupSheet() {
+  const rows = imp.sheets[imp.sheet].rows.map(r => r.map(c => String(c == null ? '' : c).trim()));
+  imp.rows = rows;
+  imp.cols = Math.max(0, ...rows.slice(0, 500).map(r => r.length));
+  imp.actions = {};
+  const head = imp.header ? rows[0] || [] : [];
+  const used = new Set();
+  imp.map = Array.from({ length: imp.cols }, (_, i) => {
+    if (!imp.header) return '';
+    const h = (head[i] || '').toLowerCase().trim();
+    for (const [re, key] of IMP_GUESS) if (re.test(h)) { if (used.has(key) && !IMP_MULTI.has(key)) return ''; used.add(key); return key; }
+    return '';
+  });
+}
+const colLetter = i => { let s = ''; i++; while (i) { s = String.fromCharCode(65 + (i - 1) % 26) + s; i = Math.floor((i - 1) / 26); } return s; };
+
+// Turn one spreadsheet row into a record, using the column mapping.
+function rowRecord(row) {
+  const r = { name: '', first: '', last: '', notes: [], phones: [], addresses: [], v: {}, c: {}, w: {} };
+  imp.map.forEach((k, i) => {
+    const val = (row[i] || '').trim(); if (!k || !val) return;
+    if (k === 'phone') r.phones.push(val); else if (k === 'address') r.addresses.push(val); else if (k === 'notes') r.notes.push(val);
+    else if (['plate', 'pstate', 'vyear', 'vmake', 'vmodel', 'vcolor', 'vin'].includes(k)) r.v[k] = val;
+    else if (k.startsWith('case')) r.c[k] = val;
+    else if (k.startsWith('w') && k !== 'w') r.w[k] = val;
+    else r[k] = val;
+  });
+  r.fullName = displayName(r.name || [r.first, r.last].filter(Boolean).join(' '));
+  r.dob = normDate(r.dob);
+  return r;
+}
+// Find an existing person this row probably is: same name (any word order), same DOB + last name, or same phone.
+function findMatch(r) {
+  const key = nameKey(r.fullName), last = lastTok(r.fullName);
+  const phones = r.phones.map(p => p.replace(/\D/g, '').slice(-10)).filter(p => p.length >= 7);
+  for (const p of state.people) {
+    if (key && nameKey(p.name) === key && (!r.dob || !p.dob || normDate(p.dob) === r.dob)) return { p, why: 'same name' };
+  }
+  for (const p of state.people) {
+    if (r.dob && p.dob && normDate(p.dob) === r.dob && last && lastTok(p.name) === last) return { p, why: 'same DOB and last name' };
+    if (phones.length && p.phones.some(ph => phones.includes(ph.number.replace(/\D/g, '').slice(-10)))) return { p, why: 'same phone' };
+  }
+  return null;
+}
+function analyze() {
+  const data = imp.rows.slice(imp.header ? 1 : 0).map((row, i) => ({ i: i + (imp.header ? 2 : 1), row })).filter(x => x.row.some(c => c));
+  const seen = new Map();
+  return data.map(x => {
+    const r = rowRecord(x.row), res = { n: x.i, r };
+    if (!r.fullName) { res.kind = 'bad'; res.action = 'skip'; return res; }
+    const k = nameKey(r.fullName) + '|' + (r.dob || '');
+    if (seen.has(k)) { res.kind = 'dup'; res.dupOf = seen.get(k); res.action = imp.actions[x.i] || 'merge'; return res; }
+    seen.set(k, x.i);
+    const m = findMatch(r);
+    if (m) { res.kind = 'match'; res.match = m; res.action = imp.actions[x.i] || (m.why === 'same phone' ? 'new' : 'merge'); }
+    else { res.kind = 'new'; res.action = imp.actions[x.i] || 'new'; }
+    return res;
+  });
+}
+function recordSummary(r) {
+  const bits = [];
+  if (r.phones.length) bits.push(r.phones.length + ' phone' + (r.phones.length > 1 ? 's' : ''));
+  if (r.addresses.length) bits.push(r.addresses.length + ' address' + (r.addresses.length > 1 ? 'es' : ''));
+  if (r.v.plate || r.v.vin || r.v.vmake || r.v.vmodel) bits.push('vehicle ' + (r.v.plate || r.v.vin || [r.v.vmake, r.v.vmodel].filter(Boolean).join(' ')));
+  if (r.c.caseNo || r.c.caseType) bits.push('case ' + (r.c.caseNo || r.c.caseType));
+  if (r.w.wNo || r.w.wCharge) bits.push('warrant ' + (r.w.wNo || r.w.wCharge));
+  if (r.caution) bits.push('⚠ caution');
+  return bits.join(' · ');
+}
+
+function renderImport() {
+  const box = $('#impBox');
+  if (!imp) {
+    box.innerHTML = `<div class="imphead"><div class="tlrow"><h2>Import people from a spreadsheet</h2><button id="impTemplate">Download a template</button><button class="primary" id="impClose">Close</button></div></div>
+      <div class="dropzone" id="impDrop"><div style="font-size:30px">📄</div>
+        <p style="font-size:15px;margin:6px 0"><b>Drop a CSV or Excel (.xlsx) file here</b></p>
+        <p style="margin:0 0 12px">One row per person. Columns can be in any order: you match them up in the next step.</p>
+        <button class="primary" id="impPick">Choose a file…</button></div>
+      <div class="impsec muted" style="font-size:12px;padding-bottom:18px">People are added to <b>${esc(orgName())}</b>. The file is read on this computer only. Nothing is uploaded.</div>`;
+    return;
+  }
+  const res = analyze(), mapped = imp.map.filter(Boolean).length;
+  const counts = { new: 0, merge: 0, skip: 0 };
+  res.forEach(x => counts[x.action]++);
+  const head = imp.header ? imp.rows[0] || [] : [];
+  const ex = i => imp.rows.slice(imp.header ? 1 : 0).map(r => r[i]).filter(Boolean).slice(0, 3).join(' · ');
+  const opts = sel => `<option value="">— Don't import —</option>` + IMP_FIELDS.map(([g, fs]) => `<optgroup label="${g}">${fs.map(([k, l]) => `<option value="${k}" ${k === sel ? 'selected' : ''}>${esc(l)}</option>`).join('')}</optgroup>`).join('');
+  const hasName = imp.map.includes('name') || imp.map.includes('first') || imp.map.includes('last');
+  box.innerHTML = `<div class="imphead"><div class="tlrow"><h2>Import: ${esc(imp.fileName)}</h2><button id="impOther">Choose another file</button><button id="impClose">Cancel</button></div>
+    <div class="tlrow" style="margin-top:8px;font-size:13px">
+      ${imp.sheets.length > 1 ? `<label>Sheet <select id="impSheet">${imp.sheets.map((sh, i) => `<option value="${i}" ${i === imp.sheet ? 'selected' : ''}>${esc(sh.name)}</option>`).join('')}</select></label>` : ''}
+      <label><input type="checkbox" id="impHeader" ${imp.header ? 'checked' : ''}> First row has column names</label>
+      <span class="muted">Adding to <b>${esc(orgName())}</b></span>
+    </div></div>
+    <div class="impsec"><h3>1. Match columns (${mapped} of ${imp.cols} will be imported)</h3>
+      <table><tr><th style="width:26%">Column</th><th>Examples</th><th style="width:240px">Import as</th></tr>
+      ${Array.from({ length: imp.cols }, (_, i) => `<tr class="${imp.map[i] ? 'mapped' : ''}"><td><b>${esc(head[i] || 'Column ' + colLetter(i))}</b></td><td class="ex" title="${esc(ex(i))}">${esc(ex(i)) || '<i>empty</i>'}</td><td><select data-col="${i}">${opts(imp.map[i])}</select></td></tr>`).join('')}
+      </table>
+      ${hasName ? '' : '<div class="derr" style="margin-top:8px">Choose which column holds the person\'s name (Full name, or First and Last name). Rows without a name are skipped.</div>'}
+    </div>
+    <div class="impsec"><h3>2. Check the people (${res.length} rows)</h3>
+      <table><tr><th>Row</th><th>Name</th><th>Role / crew</th><th>Details</th><th>Reports to</th><th style="width:300px">Action</th></tr>
+      ${res.slice(0, 300).map(x => { const r = x.r; return `<tr class="${x.action === 'skip' ? 'skip' : ''}"><td>${x.n}</td>
+        <td><b>${esc(r.fullName || '—')}</b>${r.alias ? `<br><i class="muted">aka "${esc(r.alias)}"</i>` : ''}${r.dob ? `<br><span class="muted">DOB ${esc(r.dob)}</span>` : ''}</td>
+        <td>${esc([r.role, r.crew].filter(Boolean).join(' · '))}${r.status ? `<br><span class="muted">${esc(normStatus(r.status))}</span>` : ''}</td>
+        <td class="muted">${esc(recordSummary(r))}</td><td>${esc(r.boss || '')}</td>
+        <td>${x.kind === 'bad' ? '<span class="tag bad">No name: skipped</span>'
+          : x.kind === 'dup' ? `<span class="tag match">Same as row ${x.dupOf}</span><br><select data-act="${x.n}"><option value="merge" ${x.action === 'merge' ? 'selected' : ''}>Combine with row ${x.dupOf}</option><option value="new" ${x.action === 'new' ? 'selected' : ''}>Add as a separate person</option><option value="skip" ${x.action === 'skip' ? 'selected' : ''}>Skip</option></select>`
+          : x.kind === 'match' ? `<span class="tag match">${x.match.why === 'same phone' ? `Shares a phone with ${esc(x.match.p.name)}. Probably a different person, linked by the number` : `Matches ${esc(x.match.p.name)} (${x.match.why})`}${inOrg(x.match.p) ? '' : ' · in another organization'}</span><br><select data-act="${x.n}"><option value="merge" ${x.action === 'merge' ? 'selected' : ''}>Merge into ${esc(x.match.p.name)}</option><option value="new" ${x.action === 'new' ? 'selected' : ''}>Add as a new person</option><option value="skip" ${x.action === 'skip' ? 'selected' : ''}>Skip</option></select>`
+          : `<span class="tag new">New</span> <select data-act="${x.n}"><option value="new" ${x.action === 'new' ? 'selected' : ''}>Add</option><option value="skip" ${x.action === 'skip' ? 'selected' : ''}>Skip</option></select>`}</td></tr>`; }).join('')}
+      </table>${res.length > 300 ? `<div class="muted" style="margin-top:6px">Showing the first 300 rows. All ${res.length} will be imported.</div>` : ''}
+      <div class="muted" style="font-size:12px;margin-top:8px">Merging adds the row's phones, vehicles, addresses, cases and warrants to the existing person and fills in empty fields. It never overwrites what is already there. Blank case status becomes "Open", blank warrant status "Active".</div>
+    </div>
+    <div class="impfoot"><span class="sum"><b>${counts.new}</b> new · <b>${counts.merge}</b> merged · <b>${counts.skip}</b> skipped</span>
+      <button id="impClose2">Cancel</button><button class="primary" id="impGo" ${counts.new + counts.merge ? '' : 'disabled'}>Import ${counts.new + counts.merge} ${counts.new + counts.merge === 1 ? 'person' : 'people'}</button></div>`;
+}
+
+function addEntry(p, key, vals) {
+  const sec = SECTIONS.find(x => x.key === key), e = blankEntry(sec);
+  for (const [k, v] of Object.entries(vals)) if (v) e[k] = k === 'status' ? pickOption(sec.fields.find(f => f[0] === 'status')[2], v) : v;
+  if (sec.match) {   // skip if the person already has this phone / plate / address / case / warrant
+    const keys = sec.match.map(k => sec.norm(e[k] || '')).filter(v => v.length >= sec.min);
+    if (keys.length && p[key].some(x => sec.match.some(k => keys.includes(sec.norm(x[k] || ''))))) return;
+  }
+  p[key].push(e);
+}
+function applyRecord(p, r) {
+  const fill = (k, v) => { if (v && !p[k]) p[k] = v; };
+  fill('alias', r.alias); fill('dob', r.dob); fill('location', r.location);
+  if (r.status && (!p.status || p.status === 'Unknown')) p.status = normStatus(r.status);
+  for (const n of r.notes) if (!p.notes.includes(n)) p.notes = p.notes ? p.notes + '\n' + n : n;
+  if (r.caution && !p.cautionNote.includes(r.caution)) p.cautionNote = p.cautionNote ? p.cautionNote + '; ' + r.caution : r.caution;
+  if (!p.mem[state.activeOrg]) p.mem[state.activeOrg] = { parentId: '', role: '', crew: '' };
+  if (r.role && !p.role) p.role = r.role;
+  if (r.crew && !p.crew) p.crew = r.crew;
+  r.phones.forEach(n => addEntry(p, 'phones', { number: n }));
+  r.addresses.forEach(a => addEntry(p, 'addresses', { address: a }));
+  const v = r.v;
+  if (v.plate || v.vin || v.vmake || v.vmodel) addEntry(p, 'vehicles', { plate: v.plate, state: v.pstate, year: v.vyear, make: v.vmake, model: v.vmodel, color: v.vcolor, vin: v.vin });
+  const c = r.c;
+  if (c.caseNo || c.caseType) addEntry(p, 'cases', { caseNo: c.caseNo, type: c.caseType, date: normDate(c.caseDate), status: c.caseStatus, agency: c.caseAgency });
+  const w = r.w;
+  if (w.wNo || w.wCharge) addEntry(p, 'warrants', { number: w.wNo, charge: w.wCharge, status: w.wStatus, issued: normDate(w.wDate) });
+}
+function runImport() {
+  const res = analyze();
+  const snapshot = JSON.stringify(state), prevSelected = selected;
+  const byRow = {}, bossTodo = [];
+  let added = 0, merged = 0, skipped = 0;
+  for (const x of res) {
+    if (x.action === 'skip') { skipped++; continue; }
+    let p;
+    if (x.action === 'merge' && x.kind === 'match') { p = x.match.p; merged++; }
+    else if (x.action === 'merge' && x.kind === 'dup' && byRow[x.dupOf]) { p = byRow[x.dupOf]; merged++; }
+    else {
+      p = attachOrgFields({ id: uid(), name: x.r.fullName, alias: '', status: 'Unknown', dob: '', location: '', notes: '', photo: '', caution: [], cautionNote: '', ...blankRecords(),
+        mem: { [state.activeOrg]: { parentId: '', role: '', crew: '' } } });
+      state.people.push(p); added++;
+    }
+    applyRecord(p, x.r);
+    byRow[x.n] = p;
+    if (x.r.boss) bossTodo.push([p, x.r.boss]);
+  }
+  // "Reports to": find the boss by name (or alias) among this organization's people
+  const notFound = new Set();
+  for (const [p, bossName] of bossTodo) {
+    const k = nameKey(displayName(bossName)), al = bossName.trim().toLowerCase();
+    const ms = members();
+    const boss = ms.find(q => nameKey(q.name) === k) || ms.find(q => q.alias && q.alias.toLowerCase() === al);
+    if (!boss) { notFound.add(bossName); continue; }
+    if (boss === p || p.parentId || descendants(p.id).has(boss.id)) continue;
+    p.parentId = boss.id;
+  }
+  closeImport(); collapsed.clear(); save(); renderPanel(); render(); fit();
+  let msg = `Imported: ${added} new, ${merged} merged${skipped ? `, ${skipped} skipped` : ''}.`;
+  if (notFound.size) msg += ` Boss not found for: ${[...notFound].slice(0, 4).join(', ')}${notFound.size > 4 ? '…' : ''}.`;
+  toast(msg, () => { state = sanitize(JSON.parse(snapshot)); selected = prevSelected; save(); boot(); toast('Import undone.'); }, 20000);
+}
+
+$('#impBox').addEventListener('click', e => {
+  const id = e.target.id;
+  if (id === 'impClose' || id === 'impClose2') return closeImport();
+  if (id === 'impPick' || id === 'impOther') return $('#sheetFile').click();
+  if (id === 'impGo') return runImport();
+  if (id === 'impTemplate') {
+    const csv = 'Name,Alias,Role,Crew,Status,DOB,Location,Reports to,Phone,Address,Plate,Plate state,Vehicle make,Vehicle model,Vehicle color,Case #,Offense,Case date,Warrant #,Warrant charge,Caution notes,Notes\r\n' +
+      '"Doe, John",The Boss,Leader,Command,Wanted,1980-05-02,Springfield,,555-010-0001,"100 Example Ave, Springfield",ABC1234,XX,Example,Sedan,Black,2025-000123,Conspiracy to distribute,2025-03-14,W-25-0456,Conspiracy,Armed,Example row: delete before importing\r\n';
+    download('org-chart-import-template.csv', new Blob(['﻿' + csv], { type: 'text/csv' }));
+  }
+});
+$('#impBox').addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.col !== undefined) { imp.map[+t.dataset.col] = t.value; imp.actions = {}; const y = $('#impOverlay').scrollTop; renderImport(); $('#impOverlay').scrollTop = y; }
+  else if (t.dataset.act) { imp.actions[+t.dataset.act] = t.value; const y = $('#impOverlay').scrollTop; renderImport(); $('#impOverlay').scrollTop = y; }
+  else if (t.id === 'impHeader') { imp.header = t.checked; setupSheet(); renderImport(); }
+  else if (t.id === 'impSheet') { imp.sheet = +t.value; setupSheet(); renderImport(); }
+});
+$('#impBox').addEventListener('dragover', e => { const d = e.target.closest('#impDrop'); if (d) { e.preventDefault(); d.classList.add('over'); } });
+$('#impBox').addEventListener('dragleave', e => { const d = e.target.closest('#impDrop'); if (d && !d.contains(e.relatedTarget)) d.classList.remove('over'); });
+$('#impBox').addEventListener('drop', e => { const d = e.target.closest('#impDrop'); if (!d) return; e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) loadSheetFile(f); });
+$('#sheetFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) loadSheetFile(f); });
+$('#impOverlay').addEventListener('pointerdown', e => { if (e.target.id === 'impOverlay') closeImport(); });
+
+// ---------- phone menu, bottom sheet, install ----------
+$('#btnMenu').onclick = () => $('header').classList.toggle('open');
+$('header').addEventListener('click', e => { if (e.target.closest('button.hm')) $('header').classList.remove('open'); });
+$('#sheetClose').onclick = () => { closeSheet(); if (selected) { selected = null; renderPanel(); render(); } };
+$('#btnOverview').onclick = () => { selected = null; renderPanel(); render(); document.body.classList.add('sheet-open'); $('#sheet').scrollTop = 0; };
+$('#btnLegend').onclick = () => document.body.classList.toggle('legend-open');
+if (isIOS) $('#importFile').removeAttribute('accept');   // iPhone greys out unknown file types such as .orgchart
+
+const servedOnline = location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname);
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+if (servedOnline) {
+  const l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.webmanifest'; document.head.appendChild(l);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+}
+let installPrompt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; $('#btnInstall').style.display = ''; });
+$('#btnInstall').onclick = async () => { if (!installPrompt) return; installPrompt.prompt(); await installPrompt.userChoice.catch(() => {}); installPrompt = null; $('#btnInstall').style.display = 'none'; };
+window.addEventListener('appinstalled', () => { $('#btnInstall').style.display = 'none'; toast('Installed. You can open Org Charts from your Start menu or home screen.'); });
+function installHelpHtml() {
+  if (standalone) return '';
+  if (!servedOnline) return `<h3>Install as an app</h3><div class="muted" style="font-size:12px">Installing needs the app to be opened from a secure web address (https). Right now it is opened as a file, which works fine on this computer.</div>`;
+  if (isIOS) return `<h3>Install on this iPhone</h3><div class="muted" style="font-size:12px">In Safari, tap the <b>Share</b> button, then <b>Add to Home Screen</b>. The app then opens full screen, works offline, and keeps its data on this phone.</div>`;
+  return `<h3>Install as an app</h3><div class="muted" style="font-size:12px">${installPrompt ? 'Click <b>⬇ Install app</b> in the top bar.' : 'In Edge or Chrome, use the install icon at the right end of the address bar, or the browser menu → <b>Apps → Install</b>.'} It gets its own window and Start menu icon and works offline.</div>`;
+}
+
+function boot() { renderOrgSelect(); legend(); renderPanel(); render(); fit(); checkBackup(); updateLockUI(); }
+// ---------- app lock ----------
+function lockInfo() { try { return JSON.parse(localStorage.getItem(LOCK)); } catch { return null; } }
+async function encBytes(bytes) { const iv = crypto.getRandomValues(new Uint8Array(12)); return { iv, ct: await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, lockKey, bytes) }; }
+async function decBytes(iv, ct) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv }, lockKey, ct); }
+const importDataKey = raw => crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+// The data key is random; the password only wraps it, so changing the password does not re-encrypt everything.
+async function wrapDataKey(raw, pw, idleMin) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), iterations = 600000;
+  const kek = await deriveKey(pw, salt, iterations);
+  const wrapped = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, kek, raw));
+  return { v: 1, salt: b64e(salt), iv: b64e(iv), iterations, wrapped: b64e(wrapped), idleMin };
+}
+async function unwrapDataKey(pw, info) {
+  const kek = await deriveKey(pw, b64d(info.salt), info.iterations);
+  return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(info.iv) }, kek, b64d(info.wrapped)));
+}
+// Saves are coalesced: at most one encrypted write runs at a time, and the latest state always gets written.
+let writing = null, writeAgain = false;
+function queueEncryptedWrite() {
+  if (writing) { writeAgain = true; return writing; }
+  writing = (async () => {
+    do {
+      writeAgain = false;
+      const { iv, ct } = await encBytes(new TextEncoder().encode(JSON.stringify(state)));
+      const data = (await blobToDataURL(new Blob([ct]))).split(',')[1];
+      try { localStorage.setItem(STORE, JSON.stringify({ enc: 1, iv: b64e(iv), data })); }
+      catch { alert('Could not save in the browser (storage full?). Use "Save file" to keep a copy.'); }
+    } while (writeAgain);
+  })().finally(() => { writing = null; });
+  return writing;
+}
+async function readStoredState() {
+  const raw = localStorage.getItem(STORE);
+  if (!raw) return null;
+  const env = JSON.parse(raw);
+  if (!env || !env.enc) return env;             // still plain (lock was turned on but not finished): encrypted on next save
+  const ct = await dataURLToBlob('data:application/octet-stream;base64,' + env.data).arrayBuffer();
+  return JSON.parse(new TextDecoder().decode(await decBytes(b64d(env.iv), ct)));
+}
+
+async function turnOnLock() {
+  const r = await pwDialog({ title: 'Turn on app lock', confirm: true, okLabel: 'Turn on lock',
+    text: 'Choose a password for opening this app. It encrypts everything stored in this browser: charts, profiles and attachments. It can be the same as your backup file password or different. <b>If you forget it, the data in this browser cannot be recovered</b>, so keep backup files.' });
+  if (!r) return;
+  toast('Encrypting your data…');
+  try {
+    const raw = crypto.getRandomValues(new Uint8Array(32));
+    const info = await wrapDataKey(raw, r.pw, 15);
+    localStorage.setItem(LOCK, JSON.stringify(info));      // written first: a half-finished switch can still be unlocked
+    lockKey = await importDataKey(raw);
+    for (const id of await fileDB.keys()) { const f = await fileDB.get(id); if (f && !f.enc) await fileStore.put(f); }
+    await queueEncryptedWrite();
+    toast('App lock is on. Everything in this browser is now encrypted.');
+  } catch (e) { alert('Turning on the lock failed: ' + e.message); }
+  updateLockUI(); renderPanel();
+}
+function askCurrentPassword(title, okLabel) {
+  let raw = null;
+  return pwDialog({ title, okLabel, text: 'Enter your current app password.',
+    check: async pw => { try { raw = await unwrapDataKey(pw, lockInfo()); return null; } catch { return 'That is not the current password.'; } } })
+    .then(r => (r ? raw : null));
+}
+async function changeLockPassword() {
+  const raw = await askCurrentPassword('Change app password', 'Next');
+  if (!raw) return;
+  const r = await pwDialog({ title: 'New app password', confirm: true, okLabel: 'Change password', text: 'Choose the new password for opening this app.' });
+  if (!r) return;
+  localStorage.setItem(LOCK, JSON.stringify(await wrapDataKey(raw, r.pw, lockInfo().idleMin)));
+  toast('App password changed.');
+}
+async function turnOffLock() {
+  if (!(await askCurrentPassword('Turn off app lock', 'Turn off'))) return;
+  if (!confirm('Turn off the app lock? Your charts, profiles and attachments will be stored in this browser without encryption, and anyone using this computer can open them.')) return;
+  try {
+    if (writing) await writing;
+    for (const id of await fileDB.keys()) {
+      const f = await fileStore.get(id);
+      if (f && f.blob) await fileDB.put({ id, name: f.name, type: f.type, size: f.size, blob: f.blob, added: f.added || Date.now() });
+    }
+    localStorage.setItem(STORE, JSON.stringify(state));
+    localStorage.removeItem(LOCK); lockKey = null;
+    toast('App lock is off.');
+  } catch (e) { alert('Turning off the lock failed: ' + e.message); }
+  updateLockUI(); renderPanel();
+}
+// Locking reloads the page, which wipes everything from memory; the lock screen appears on load.
+async function lockNow() {
+  if (!lockInfo()) return;
+  if (writing) await writing;
+  location.reload();
+}
+function updateLockUI() { $('#btnLock').style.display = lockInfo() ? '' : 'none'; }
+$('#btnLock').onclick = lockNow;
+
+let lastActive = Date.now();
+['pointerdown', 'keydown', 'wheel', 'pointermove'].forEach(ev => window.addEventListener(ev, () => { lastActive = Date.now(); }, { passive: true, capture: true }));
+setInterval(() => {
+  const i = lockInfo();
+  if (i && !lockedOut && +i.idleMin > 0 && Date.now() - lastActive > i.idleMin * 60000) lockNow();
+}, 15000);
+
+// ---------- lock screen ----------
+const FAILS = 'orgchart.lockfails';
+async function unlock() {
+  const pwEl = $('#lockPw'), btn = $('#lockGo'), err = $('#lockErr');
+  const f = (() => { try { return JSON.parse(localStorage.getItem(FAILS)) || { n: 0, until: 0 }; } catch { return { n: 0, until: 0 }; } })();
+  if (Date.now() < f.until) { err.textContent = `Too many wrong attempts. Try again in ${Math.ceil((f.until - Date.now()) / 1000)} seconds.`; return; }
+  if (!pwEl.value) { err.textContent = 'Enter your password.'; return; }
+  btn.disabled = true; btn.textContent = 'Unlocking…'; err.textContent = '';
+  let raw = null;
+  try { raw = await unwrapDataKey(pwEl.value, lockInfo()); } catch {}
+  if (!raw) {
+    f.n++; if (f.n >= 5) f.until = Date.now() + 30000 * (f.n - 4);
+    localStorage.setItem(FAILS, JSON.stringify(f));
+    btn.disabled = false; btn.textContent = 'Unlock'; pwEl.select();
+    err.textContent = f.n >= 5 ? `Wrong password. Locked for ${30 * (f.n - 4)} seconds.` : 'Wrong password.';
+    return;
+  }
+  localStorage.removeItem(FAILS);
+  lockKey = await importDataKey(raw);
+  try {
+    const stored = await readStoredState();
+    state = stored && Array.isArray(stored.people) ? sanitize(stored) : sample();
+  } catch (e) {
+    lockKey = null; btn.disabled = false; btn.textContent = 'Unlock';
+    err.textContent = 'The password is right, but the stored data could not be read: ' + e.message; return;
+  }
+  lockedOut = false;
+  if (!(localStorage.getItem(STORE) || '').includes('"enc":1')) queueEncryptedWrite();
+  pwEl.value = '';
+  $('#lockScreen').classList.remove('show');
+  lastActive = Date.now();
+  boot();
+}
+$('#lockGo').onclick = unlock;
+$('#lockPw').addEventListener('keydown', e => { if (e.key === 'Enter') unlock(); });
+$('#lockForgot').onclick = () => $('#lockForgotBox').classList.toggle('show');
+$('#lockErase').onclick = async () => {
+  if ((prompt('This permanently erases every chart, profile and attachment stored in this browser.\n\nType ERASE to confirm.') || '').trim().toUpperCase() !== 'ERASE') return;
+  [STORE, LOCK, META, FAILS].forEach(k => localStorage.removeItem(k));
+  await fileDB.clear().catch(() => {});
+  location.reload();
+};
+
+if (lockedOut) { $('#lockScreen').classList.add('show'); $('#lockPw').focus(); }
+else boot();
+})();
+</script>
+</body>
+</html>
